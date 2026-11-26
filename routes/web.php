@@ -1,10 +1,12 @@
 <?php
 
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminPostsController;
 use App\Http\Controllers\AdminUsersController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MercadoPagoTestController;
 use App\Http\Controllers\PostsController;
 use App\Http\Controllers\ServicesController;
 
@@ -33,3 +35,13 @@ Route::post('/admin/posts/{id}/eliminar', [AdminPostsController::class, 'destroy
 
 Route::get('/admin/usuarios', [AdminUsersController::class, 'index'])->name('admin.users.index')->middleware('auth')->middleware('administrator');
 Route::get('/admin/usuarios/{id}', [AdminUsersController::class, 'show'])->name('admin.users.show')->whereNumber('id')->middleware('auth')->middleware('administrator');
+
+Route::get('/mp/test', [MercadoPagoTestController::class, 'show'])
+    ->name('mp.test.show')
+    ->middleware('auth');
+Route::get('/mp/test/success', [MercadoPagoTestController::class, 'success'])
+    ->name('mp.test.success')
+    ->middleware('auth');
+Route::post('/mp/test/receive-notification', [MercadoPagoTestController::class, 'receiveNotification'])
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->name('mp.test.receiveNotification');
