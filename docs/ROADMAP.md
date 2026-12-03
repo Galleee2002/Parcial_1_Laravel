@@ -223,3 +223,32 @@ Probar: con `admin@restocode.com` se ven los dos usuarios y, en el detalle del u
 `datos.txt` en la raíz con carácter “2do parcial” y la estructura de [PRD.md](PRD.md). Carrera, turno y comisión ya están escritos; el cuatrimestre sigue entre corchetes. La base en MySQL y en `DB_DATABASE` del `.env` y del `.env.example` es `kuringhian_garcia`, sin prefijo. `php artisan migrate:fresh --seed` corrió contra esa base.
 
 El zip está en el Escritorio: `kuringhian-milagros_garcia-gael.zip`. Adentro van el proyecto, `datos.txt`, `.env` y `public/build/` (después de `pnpm build`). No entran `proyecto-docente`, `docs/`, `AGENTS.md`, `node_modules`, `vendor`, `.git` ni el link `public/storage`. `php artisan storage:link` queda en local.
+
+## Final (consigna de `CONSIGNA_FINAL.md`)
+
+Fuente: [`docs/CONSIGNA_FINAL.md`](CONSIGNA_FINAL.md). Lo que el 2do ya cumple (registro y login propios, rol `administrador` con middleware, ABM de entradas con imagen, listado y detalle de usuarios con servicio contratado, seeders) sigue en los pasos 1 a 29 y no se repite acá.
+
+Hay cuatro puntos de la final que todavía no se implementan. Los dos primeros tienen una decisión abierta; los otros dos dependen de ellas.
+
+### F1. Pasarela de pago Mercado Pago en sandbox — prueba hecha, flujo pendiente
+
+Hecho como prueba de la clase: `/mp/test` (`MercadoPagoTestController@show`), con `/mp/test/success` y el aviso firmado `/mp/test/receive-notification`. Usa `config/mercadopago.php` y las variables `MERCADO_PAGO_ACCESS_TOKEN` y `MERCADO_PAGO_WEBHOOK_KEY` del `.env`. Cobra siempre los servicios 1 y 3 y no guarda el pago en la base. Detalle en [`PAGO.md`](PAGO.md).
+
+Pendiente: conectar el cobro al flujo real de contratación o compra (depende de F2), guardar el resultado en la base y dar el pago por hecho solo con el aviso firmado, nunca con la vuelta a `success`.
+
+### F2. Modelo de negocio — sin definir
+
+La consigna permite elegir entre dos opciones. No se elige todavía:
+
+- **Suscripción:** el usuario administra su plan (cancelar, cambiar, ver desde cuándo está suscripto). Sin carrito.
+- **E-commerce:** carrito de compras, realizar el pedido e historial de pedidos. Con carrito.
+
+En ambos casos, al menos algunos usuarios tienen esa información cargada desde seeders.
+
+### F3. Perfil de usuario — sin alcance definido
+
+Los usuarios autenticados ven y editan su información. Lo pide la consigna para cualquiera de las dos opciones de F2.
+
+### F4. Dashboard del admin — sin definir
+
+Pantalla inicial del admin con estadísticas relevantes (plan con más suscriptores, productos más comprados, mes con mayor facturación, etc.). Las métricas dependen de F2.

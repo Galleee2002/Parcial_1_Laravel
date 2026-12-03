@@ -11,13 +11,13 @@ No asumas técnicas, tablas ni patrones que no estén en las fuentes de abajo. C
 3. [`docs/RULES.md`](docs/RULES.md) — cómo se escribe el código.
 4. [`docs/ROADMAP.md`](docs/ROADMAP.md) — orden de features y qué está hecho.
 5. [`docs/PRD.md`](docs/PRD.md) — dominio y páginas.
-6. PDFs en `docs/`: primer y segundo parcial.
+6. Consignas en `docs/`: [`PARCIAL_1.md`](docs/PARCIAL_1.md), [`PARCIAL_2.md`](docs/PARCIAL_2.md) y [`CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md).
 7. [`proyecto-docente/`](proyecto-docente/) — Laravel del docente en disco (local, gitignoreado). Corte de octubre (`proyecto.rar`, 27-oct-2026): login, `cover`, middleware de edad y géneros. No se modifica ni se entrega.
 
 ## Fuente de verdad
 
 1. **`proyecto-docente/`** (local, gitignoreada). Corte de octubre, extraído de `proyecto.rar`. No se modifica ni se entrega. Ahí están `AuthController`, `EnsureIsOver18YearsOld`, la migración de `cover`, `Movie::rating()` y `Movie::genres()`. El inventario está en [`docs/SEGUNDO_PARCIAL.md`](docs/SEGUNDO_PARCIAL.md). Copiá la técnica activa, no las alternativas comentadas.
-2. **Consignas PDF** (ahora manda el 2do).
+2. **Consignas** en `docs/` (ahora manda la final: [`CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)).
 3. **RULES / ROADMAP / PRD**, actualizados cuando una clase nueva los contradiga.
 
 Si el docente muestra algo que el parcial no pide, no se agrega. Si el parcial obliga a apartarse, la excepción se documenta en RULES y se justifica.
@@ -40,6 +40,7 @@ Rutas en [`routes/web.php`](routes/web.php):
 - Auth propia: `auth.login.form` / `auth.login.process` (`/admin/login`), `auth.logout.process` (`POST /admin/logout`).
 - ABM: `admin.posts.*` (listar, crear, editar, eliminar con GET de confirmación + POST), cada una con `->middleware('auth')` y `->middleware('administrator')`.
 - Usuarios: `admin.users.index` (`/admin/usuarios`) y `admin.users.show` (`/admin/usuarios/{id}`), con `->middleware('auth')` y `->middleware('administrator')`. Sin alta, edición ni baja.
+- Prueba de Mercado Pago (clase): `mp.test.show` (`/mp/test`) y `mp.test.success`, con `auth`; `mp.test.receiveNotification` no lleva `auth` y valida la firma. Ver [`docs/PAGO.md`](docs/PAGO.md).
 
 Controllers: `HomeController`, `ServicesController`, `PostsController`, `AdminPostsController`, `AdminUsersController`, `AuthController` (`Auth::attempt`, `session()->regenerate()` al entrar).
 
@@ -91,6 +92,8 @@ Nombres de ruta, `$fillable`, `route()`, PHPDoc, `feedback.message` / `feedback.
 ## Segundo parcial
 
 Los pasos 22, 23, 24, 25, 26, 27 y 28 están hechos. El paso 29 no se implementa salvo que el usuario pida ese paso en el turno. El orden que sigue es la entrega.
+
+La final ([`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)) está en la sección Final de [`docs/ROADMAP.md`](docs/ROADMAP.md). La prueba de Mercado Pago existe; el flujo de pago real, el modelo de negocio (suscripción o e-commerce), el perfil de usuario y el dashboard todavía no están definidos. No se implementan hasta que el usuario los defina.
 
 Detalle en [`docs/ROADMAP.md`](docs/ROADMAP.md) y en [`docs/SEGUNDO_PARCIAL.md`](docs/SEGUNDO_PARCIAL.md).
 

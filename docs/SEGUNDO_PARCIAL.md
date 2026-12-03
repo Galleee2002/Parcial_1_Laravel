@@ -9,7 +9,7 @@ Si una clase nueva contradice esto, gana la clase y se actualizan RULES / ROADMA
 ## 1. Fuente de verdad
 
 1. `proyecto-docente/` (local, gitignoreada). Corte de octubre. Copiar la técnica **activa**, no las alternativas comentadas. No se modifica ni se entrega.
-2. `docs/Portales y Comercio Electrónico - Segundo Parcial.pdf`.
+2. [`docs/PARCIAL_2.md`](PARCIAL_2.md) (consigna del 2do).
 3. RULES / ROADMAP / PRD, cuando una clase los actualice.
 
 Misma lógica que el primer parcial: el docente enseña **sintaxis y estructura** (controllers, migraciones, Eloquent, middleware). RestoCode cambia el **dominio** (gastronomía, `services`, `posts`, URLs bajo `/admin`) y deja las diferencias documentadas para no entregar un clon.
@@ -65,15 +65,15 @@ El inventario de abajo es esa carpeta. Los archivos se leen ahí.
 - Servicio contratado o compras asociados a un usuario.
 - Relaciones en el modelo `User` (sigue el Authenticatable de Laravel, con `#[Fillable]`, sin `belongsTo` / `hasMany`).
 
-Esas cuatro cosas las pide el PDF y no vienen armadas. Se arman en los pasos 24 a 28 juntando piezas ya usadas, cuando se pida cada paso. No se espera otra clase.
+Esas cuatro cosas las pide la consigna y no vienen armadas. Se arman en los pasos 24 a 28 juntando piezas ya usadas, cuando se pida cada paso. No se espera otra clase.
 
 Excepciones, porque no están en `proyecto-docente` ni en la cursada: columna `role` (`string`) en `users`, con `administrador` y `usuario`, vía `Schema::table` (no una tabla de roles); y la regla `unique:users,email` en el `validate` del registro. El índice `unique` de la migración de `users` no es esa regla. El dominio sale de la consigna. No se copian `ratings`, `genres` ni la verificación de edad.
 
 ## 4. Consigna del 2do vs lo que ya se puede copiar
 
-Fuente: PDF del segundo parcial. Lo que se mantiene del 1er (sitio + admin, Blade, validación PHP, feedback, HTML semántico, Tailwind, DB `apellido1_apellido2`, migrations/seeders, PHPDoc) no se repite acá.
+Fuente: `docs/PARCIAL_2.md`. Lo que se mantiene del 1er (sitio + admin, Blade, validación PHP, feedback, HTML semántico, Tailwind, DB `apellido1_apellido2`, migrations/seeders, PHPDoc) no se repite acá.
 
-| Pedido del PDF | ¿El docente ya lo muestra? | Qué hacer en RestoCode |
+| Pedido de la consigna | ¿El docente ya lo muestra? | Qué hacer en RestoCode |
 |---|---|---|
 | Registro y autenticación de usuarios (sin UI/controllers de auth de Laravel) | Auth de login sí. **Registro no.** | Hecho en el paso 25: `validate`, `Hash::make`, `User::create` y `Auth::attempt` en el `AuthController` propio. |
 | Admin autenticado como **administrador** | `auth` de Laravel sí. Rol admin **no**. | Paso 24: columna `role` con `Schema::table`. No una tabla de roles. |

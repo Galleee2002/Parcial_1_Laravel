@@ -8,6 +8,8 @@ A través del sitio público, los dueños de negocios gastronómicos pueden expl
 
 El proyecto cuenta con un panel de administración restringido que permite gestionar el contenido dinámico del blog de noticias y novedades. El segundo parcial suma registro de usuarios, roles (usuario común y administrador), listado de usuarios en el admin y la contratación de un servicio. El orden está en [ROADMAP.md](ROADMAP.md), pasos 24 a 29. Ver [SEGUNDO_PARCIAL.md](SEGUNDO_PARCIAL.md).
 
+La entrega final ([CONSIGNA_FINAL.md](CONSIGNA_FINAL.md)) suma el pago con Mercado Pago en sandbox, un perfil de usuario, un dashboard en el admin y el modelo de negocio (suscripción o e-commerce). Hoy el pago tiene una prueba en `/mp/test`; el resto no está definido todavía. Ver la sección Final de [ROADMAP.md](ROADMAP.md).
+
 ---
 
 ## 2. Objetivos del Proyecto

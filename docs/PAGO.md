@@ -2,6 +2,8 @@
 
 Esta página no es una tienda. Es la prueba de la clase, pasada a los servicios de RestoCode. Siempre cobra los mismos dos servicios y no guarda el pago en la base.
 
+El flujo real de compra o contratación todavía no está definido: ver la sección Final de [ROADMAP.md](ROADMAP.md) (F1 y F2).
+
 ## Dónde se abre
 
 La dirección es `/mp/test`.

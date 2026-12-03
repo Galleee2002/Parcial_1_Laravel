@@ -4,7 +4,7 @@ Estas reglas pueden cambiar cuando el docente suba clases nuevas. Si una clase c
 
 Acá está cómo se escribe el código. El orden de las features está en [ROADMAP.md](ROADMAP.md).
 
-La carpeta `proyecto-docente` en disco es el corte de octubre, extraído de `proyecto.rar`. Ahí están el login, `Schema::table` de `cover`, el middleware de edad y `belongsToMany`. El inventario está en [SEGUNDO_PARCIAL.md](SEGUNDO_PARCIAL.md). No se agrega una técnica que esa carpeta no muestre y que el parcial no pida. Cuando el docente deja una alternativa comentada y otra activa, se copia la activa. El dominio (qué páginas y qué tablas) sale de [PRD.md](PRD.md) y de la consigna del parcial ([Portales y Comercio Electrónico - Segundo Parcial.pdf](Portales%20y%20Comercio%20Electrónico%20-%20Segundo%20Parcial.pdf)).
+La carpeta `proyecto-docente` en disco es el corte de octubre, extraído de `proyecto.rar`. Ahí están el login, `Schema::table` de `cover`, el middleware de edad y `belongsToMany`. El inventario está en [SEGUNDO_PARCIAL.md](SEGUNDO_PARCIAL.md). No se agrega una técnica que esa carpeta no muestre y que el parcial no pida. Cuando el docente deja una alternativa comentada y otra activa, se copia la activa. El dominio (qué páginas y qué tablas) sale de [PRD.md](PRD.md) y de la consigna del parcial ([PARCIAL_2.md](PARCIAL_2.md)).
 
 Una feature que la consigna no pide no se agrega aunque el docente la muestre: verificación de edad (`EnsureIsOver18YearsOld`, sesión `is_over_18`), mails de reserva (`MovieReserved`, `MoviesReservationController`) y Bootstrap.
 
@@ -20,6 +20,15 @@ Cuando el parcial obliga a apartarse del docente, la regla lo dice y explica por
 - Bootstrap y hojas en `public/css`. El docente las carga en sus layouts (su proyecto trae Tailwind y Vite instalados, pero no los usa). La consigna permite Bootstrap o Tailwind; RestoCode usa Tailwind cargado por Vite.
 - Verificación de edad, mails y reservas de películas. El docente los muestra; la consigna del 2do no los pide.
 - Confirmación de contraseña, ABM de usuarios, proceso de compra y `attach` / `sync` / `detach` en un controller. El registro, el rol, el middleware de administrador, la contratación y el listado de usuarios sí los pide el parcial: se arman en los pasos 24 a 28 de [ROADMAP.md](ROADMAP.md), cuando se pida cada paso. Ver [SEGUNDO_PARCIAL.md](SEGUNDO_PARCIAL.md).
+
+## Pagos (Mercado Pago)
+
+Lo pide la consigna final ([CONSIGNA_FINAL.md](CONSIGNA_FINAL.md)). Estado y pendientes en [ROADMAP.md](ROADMAP.md), sección Final (F1).
+
+- Las credenciales van solo en `.env` (`MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_KEY`) y se leen con `config('mercadopago.access-token')` y `config('mercadopago.webhook-key')`. No se escriben en el código ni en la documentación.
+- El monto y los ítems se toman de la base (`services.price`), nunca de datos enviados desde el formulario.
+- Un pago se da por hecho solo con el aviso firmado (`receiveNotification`, verificado con HMAC y la clave secreta). La vuelta a `success` no alcanza: sus datos se pueden cambiar a mano.
+- `MercadoPagoTestController` es la prueba de la clase. Usa `dd()`, `echo` y `CURLOPT_SSL_VERIFYPEER => false`: eso no se copia al flujo real.
 
 ## Rutas
 

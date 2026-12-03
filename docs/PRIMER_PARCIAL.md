@@ -23,8 +23,8 @@ Las reglas vivas del código siguen en `docs/RULES.md` y `docs/ROADMAP.md`. Este
 
 Fuentes:
 
-- `docs/Portales y Comercio Electrónico - Primer Parcial.pdf`
-- `docs/Portales y Comercio Electrónico - Segundo Parcial.pdf`
+- `docs/PARCIAL_1.md`
+- `docs/PARCIAL_2.md`
 - `docs/PRD.md`, `docs/ROADMAP.md`, `docs/RULES.md` de `origin/main` (`e8ba6f8`)
 - el árbol de aplicación de ese mismo commit
 
@@ -57,13 +57,13 @@ Ese HEAD es ancestro de `origin/main`. **0 commits locales únicos.** Traer orig
 
 Esos 31 commits son **del equipo**, no de Santiago Gallino. Cubren servicios, blog, ABM de posts, login/logout, Lucide, footer y ajustes de front.
 
-Al traerlos, `docs/PRD.md`, `docs/ROADMAP.md`, `docs/RULES.md` y el PDF del primer parcial **no se borran**: se actualizan. Origin **sí elimina** `AGENTS.md`, `CLAUDE.md`, `package-lock.json` (pasa a `pnpm-lock.yaml`), `resources/views/welcome.blade.php` y `public/styles.css`.
+Al traerlos, `docs/PRD.md`, `docs/ROADMAP.md`, `docs/RULES.md` y `docs/PARCIAL_1.md` **no se borran**: se actualizan. Origin **sí elimina** `AGENTS.md`, `CLAUDE.md`, `package-lock.json` (pasa a `pnpm-lock.yaml`), `resources/views/welcome.blade.php` y `public/styles.css`.
 
 `proyecto-docente` está en el disco y en `.gitignore` (`/proyecto-docente`). Es el corte de octubre, la referencia de cómo escribe el docente; no se modifica ni se entrega.
 
 ## 3. Consigna del primer parcial
 
-Fuente: `docs/Portales y Comercio Electrónico - Primer Parcial.pdf`. Profesor: Santiago Gallino.
+Fuente: `docs/PARCIAL_1.md`. Profesor: Santiago Gallino.
 
 **Tema libre** (excepto política o religión): web dinámica con blog / novedades / noticias y un producto o servicio a la venta o para contratación.
 
@@ -296,9 +296,9 @@ Nada de esto se completa aquí. El segundo parcial puede exigir cambiar auth (ro
 
 ## 9. Consigna del segundo parcial (checklist)
 
-Fuente: `docs/Portales y Comercio Electrónico - Segundo Parcial.pdf`. Profesor: Santiago Gallino.
+Fuente: `docs/PARCIAL_2.md`. Profesor: Santiago Gallino.
 
-Se usa **el mismo proyecto**. Lo que sigue es lo que el PDF pide. **No hay diseño de tablas, ni código, ni nombres de columnas inventados.**
+Se usa **el mismo proyecto**. Lo que sigue es lo que pide la consigna. **No hay diseño de tablas, ni código, ni nombres de columnas inventados.**
 
 Se mantiene del primero: tema libre (excepto política y religión), sitio + admin, servicio o producto (sin carrito), blog, home, Blade, validación PHP (sin HTML), feedback, HTML semántico, Bootstrap o Tailwind, DB `apellido_nombre` / `apellido1_apellido2`, al menos 3 tablas (users + blog + servicios/productos), users con id/email/password (se puede usar la de Laravel), al menos una tabla con 5+ campos de negocio, migrations y seeders, PHPDoc, SRP, zip con `datos.txt`.
 
@@ -329,7 +329,7 @@ El orden vigente del 2do está en [ROADMAP.md](ROADMAP.md), pasos 24 a 29, y en 
 Orden, sin asumir:
 
 1. **`proyecto-docente`** (carpeta local gitignoreada). Copiar la técnica **activa** que muestre la clase, no las alternativas comentadas. El primer parcial ya copió `AuthController@processForm` + `Auth::attempt`.
-2. **PDFs de consigna.** Si el parcial obliga a apartarse del docente, se documenta la excepción en RULES y se justifica.
+2. **Consignas en `docs/`.** Si el parcial obliga a apartarse del docente, se documenta la excepción en RULES y se justifica.
 3. **`docs/RULES.md` y `docs/ROADMAP.md`**, que ya tienen el orden de los pasos 24 a 29.
 4. Este snapshot, para no perder el cierre del primero.
 
