@@ -36,6 +36,6 @@ class Service extends Model
             'user_fk',
             'id',
             'id',
-        );
+        )->withTimestamps();
     }
 }

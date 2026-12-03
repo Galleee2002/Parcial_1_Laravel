@@ -41,6 +41,6 @@ class User extends Authenticatable
             'service_fk',
             'id',
             'id',
-        );
+        )->withTimestamps();
     }
 }

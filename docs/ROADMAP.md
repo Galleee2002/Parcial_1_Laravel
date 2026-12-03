@@ -228,13 +228,13 @@ El zip está en el Escritorio: `kuringhian-milagros_garcia-gael.zip`. Adentro va
 
 Fuente: [`docs/CONSIGNA_FINAL.md`](CONSIGNA_FINAL.md). Lo que el 2do ya cumple (registro y login propios, rol `administrador` con middleware, ABM de entradas con imagen, listado y detalle de usuarios con servicio contratado, seeders) sigue en los pasos 1 a 29 y no se repite acá.
 
-Hay cuatro puntos de la final. F2 está decidido; F1, F3 y F4 se construyen después de F2.
+Hay cuatro puntos de la final. F1 y F2 están hechos. F3 y F4 siguen pendientes.
 
-### F1. Pasarela de pago Mercado Pago en sandbox — prueba hecha, flujo pendiente
+### F1. Pasarela de pago Mercado Pago en sandbox — hecho
 
-Hecho como prueba de la clase: `/mp/test` (`MercadoPagoTestController@show`), con `/mp/test/success` y el aviso firmado `/mp/test/receive-notification`. Usa `config/mercadopago.php` y las variables `MERCADO_PAGO_ACCESS_TOKEN` y `MERCADO_PAGO_WEBHOOK_KEY` del `.env`. Cobra siempre los servicios 1 y 3 y no guarda el pago en la base. Detalle en [`PAGO.md`](PAGO.md).
+Hecho como prueba de la clase: `/mp/test` (`MercadoPagoTestController@show`), con `/mp/test/success` y el aviso firmado `/mp/test/receive-notification`. Usa `config/mercadopago.php` y las variables `MERCADO_PAGO_ACCESS_TOKEN` y `MERCADO_PAGO_WEBHOOK_KEY` del `.env`. Cobra siempre los servicios 1 y 3 y no guarda el pago en la base.
 
-Pendiente: conectar el cobro al flujo de contratación de F2 (pago único por plan, sin `preapproval`), crear la fila de `users_have_services` y dar el pago por hecho solo con el aviso firmado, nunca con la vuelta a `success`. No hay tabla de pagos: el resultado queda en la pivot.
+El cobro real está en `/suscripcion` (`SubscriptionsController`). Pago único por plan, sin `preapproval` y sin tabla de pagos. Al elegir un plan se crea la orden con cURL (con la verificación de SSL desactivada, como la clase) y se guarda el id en la sesión. La fila de `users_have_services` se crea al volver a `/suscripcion/exito`: `detach` del plan anterior y `attach` del nuevo. La query de esa vuelta no elige el plan; si viene vacía, no se contrata. El aviso sigue solo verificando la firma y escribiendo el log. Detalle en [`PAGO.md`](PAGO.md).
 
 ### F2. Modelo de negocio — suscripción (decidido)
 
@@ -244,9 +244,9 @@ Se vende suscripción a un paquete de servicio. Sin carrito ni pedidos.
 - **Cancelar = `detach`.** Borra la fila de la pivot de ese usuario y ese servicio. No queda historial: el plan deja de figurar como contratado.
 - **Desde cuándo está suscripto:** `created_at` de la fila de la pivot. Al cambiar de plan la fecha se reinicia; no se guarda una fecha aparte.
 - **Pantalla:** `/suscripcion` (GET muestra el plan actual, su fecha y los planes activos; POST cambia el plan) y `/suscripcion/cancelar` (GET pide confirmación; POST hace el `detach`), con el patrón de borrado de `MoviesController` (GET confirmación + POST). Solo usuarios autenticados.
-- **Pago:** Mercado Pago sandbox, pago único por contratación. Sin `preapproval` ni cobros recurrentes. La fila de la pivot se crea solo con el aviso firmado (F1).
+- **Pago:** Mercado Pago sandbox, pago único por contratación. Sin `preapproval` ni cobros recurrentes. La fila de la pivot se crea al volver de `/suscripcion/exito` (F1). El aviso firmado no escribe la pivot.
 - **Facturación:** sin tabla de pagos. Se calcula con el precio del servicio por la cantidad de filas de la pivot, agrupado por mes de `created_at`.
-- **Seeders:** mínimo dos usuarios comunes con plan, como pide la consigna ("al menos algunos usuarios"). Hoy hay uno: `usuario@restocode.com` con el servicio 1 (`UserHasServiceSeeder`). Se suma un segundo usuario común con un plan activo distinto. El administrador no contrata planes.
+- **Seeders:** dos usuarios comunes con plan: `usuario@restocode.com` con el servicio 1 y `cliente@restocode.com` con el servicio 2 (`UserHasServiceSeeder`). El administrador no contrata planes.
 
 ### F3. Perfil de usuario (decidido)
 

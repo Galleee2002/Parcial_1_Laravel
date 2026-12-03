@@ -19,15 +19,15 @@ Cuando el parcial obliga a apartarse del docente, la regla lo dice y explica por
 - Filtrar, ordenar o limitar consultas **hasta que un paso del ROADMAP lo pida**. El docente ahora sí lo muestra: `Movie::with(['rating', 'genres'])->paginate(2)` y `Genre::orderBy('name')`. En RestoCode, hoy, la única excepción hecha es la home: `Post::orderBy('published_at', 'desc')->limit(3)->get()`, porque el 1er parcial pide las últimas 3 entradas. El resto del sitio sigue con `all()` y, si hace falta un subconjunto, `@if` en la vista. Esta restricción es solo para los parciales: en el final se usan `with`, `orderBy` y `paginate` como en el docente (ver CLAUDE.md, "Final exam").
 - Bootstrap y hojas en `public/css`. El docente las carga en sus layouts (su proyecto trae Tailwind y Vite instalados, pero no los usa). La consigna permite Bootstrap o Tailwind; RestoCode usa Tailwind cargado por Vite.
 - Verificación de edad, mails y reservas de películas. El docente los muestra; la consigna del 2do no los pide.
-- Confirmación de contraseña, ABM de usuarios, proceso de compra y `attach` / `sync` / `detach` en un controller. El registro, el rol, el middleware de administrador, la contratación y el listado de usuarios sí los pide el parcial: se arman en los pasos 24 a 28 de [ROADMAP.md](ROADMAP.md), cuando se pida cada paso.
+- Confirmación de contraseña y ABM de usuarios. El registro, el rol, el middleware de administrador, la contratación y el listado de usuarios sí los pide el parcial: se arman en los pasos 24 a 28 de [ROADMAP.md](ROADMAP.md). En el final, `SubscriptionsController` usa `attach` y `detach` para contratar y cancelar el plan.
 ## Pagos (Mercado Pago)
 
-Lo pide la consigna final ([CONSIGNA_FINAL.md](CONSIGNA_FINAL.md)). Estado y pendientes en [ROADMAP.md](ROADMAP.md), sección Final (F1).
+Lo pide la consigna final ([CONSIGNA_FINAL.md](CONSIGNA_FINAL.md)). Estado en [ROADMAP.md](ROADMAP.md), sección Final (F1).
 
 - Las credenciales van solo en `.env` (`MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_KEY`) y se leen con `config('mercadopago.access-token')` y `config('mercadopago.webhook-key')`. No se escriben en el código ni en la documentación.
 - El monto y los ítems se toman de la base (`services.price`), nunca de datos enviados desde el formulario.
-- Un pago se da por hecho solo con el aviso firmado (`receiveNotification`, verificado con HMAC y la clave secreta). La vuelta a `success` no alcanza: sus datos se pueden cambiar a mano.
-- `MercadoPagoTestController` es la prueba de la clase. Usa `dd()`, `echo` y `CURLOPT_SSL_VERIFYPEER => false`: eso no se copia al flujo real.
+- Un pago de suscripción se da por hecho al volver a `/suscripcion/exito`, con el plan guardado en la sesión al armar la orden. La query de esa vuelta no elige el plan. El aviso firmado (`receiveNotification`) verifica la firma y se anota en el log; no escribe la pivot. Para el final, la clase acepta confirmar en `success`.
+- `MercadoPagoTestController` es la prueba de la clase. Usa `dd()` y `echo`: eso no se copia al flujo real. `CURLOPT_SSL_VERIFYPEER => false` sí se copia, igual que en la clase: sin eso cURL no llega a Mercado Pago en local.
 
 ## Rutas
 
@@ -63,7 +63,7 @@ Referencia: `proyecto-docente/app/Models/Movie.php`.
 - `$fillable` lista solo los campos que el formulario puede asignar en masa.
 - El precio de un servicio se guarda en centavos (`unsignedInteger`) y se lee en pesos con `Attribute::make`. Se escribe como la versión activa de `Movie::price()`: argumentos por nombre y arrow functions (`get: fn ($value) => $value / 100`, `set: fn ($value) => $value * 100`).
 - No se usa el atributo `#[Fillable]` de Laravel 13 en los modelos nuestros. El docente escribe `protected $fillable` en `Movie`. `User.php` queda como viene (él sí usa `#[Fillable]` ahí).
-- Relaciones: el docente define un método por relación. 1:n referenciante = `belongsTo(Modelo::class, 'fk', 'pk')`. n:n = `belongsToMany(...)` con tabla pivot y nombres de FKs. **No se copian** `Rating` / `Genre`. La contratación del paso 27 es n:n usuario–servicio (`users_have_services`, FKs `user_fk` y `service_fk` a `id`). `User::services()` y `Service::users()`. La fila se carga en el seeder. No hay `attach` / `sync` / `detach` en un controller: el parcial no pide un formulario de contratación.
+- Relaciones: el docente define un método por relación. 1:n referenciante = `belongsTo(Modelo::class, 'fk', 'pk')`. n:n = `belongsToMany(...)` con tabla pivot y nombres de FKs. **No se copian** `Rating` / `Genre`. La contratación del paso 27 es n:n usuario–servicio (`users_have_services`, FKs `user_fk` y `service_fk` a `id`). `User::services()` y `Service::users()`, con `withTimestamps()` para que `attach()` complete `created_at`. La fila se carga en el seeder. En el parcial no hay `attach` / `sync` / `detach` en un controller. En el final, `SubscriptionsController` hace `detach()` y `attach()` al confirmar el pago y al cancelar.
 
 ## Migraciones y seeders
 

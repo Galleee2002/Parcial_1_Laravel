@@ -30,7 +30,7 @@
                 </div>
             </dl>
 
-            <a class="mt-6 block rounded bg-blue-600 px-5 py-3 text-center text-sm font-medium text-white hover:bg-blue-500" href="{{ route('services.index') }}">Ver más servicios</a>
+            <a class="mt-6 block rounded bg-blue-600 px-5 py-3 text-center text-sm font-medium text-white hover:bg-blue-500" href="{{ route('subscriptions.show') }}">Contratar</a>
         </aside>
     </div>
 </x-layouts.main>

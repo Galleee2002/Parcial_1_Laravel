@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminPostsController;
 use App\Http\Controllers\AdminUsersController;
 use App\Http\Controllers\AuthController;
@@ -9,6 +7,9 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MercadoPagoTestController;
 use App\Http\Controllers\PostsController;
 use App\Http\Controllers\ServicesController;
+use App\Http\Controllers\SubscriptionsController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -45,3 +46,19 @@ Route::get('/mp/test/success', [MercadoPagoTestController::class, 'success'])
 Route::post('/mp/test/receive-notification', [MercadoPagoTestController::class, 'receiveNotification'])
     ->withoutMiddleware(PreventRequestForgery::class)
     ->name('mp.test.receiveNotification');
+
+Route::get('/suscripcion', [SubscriptionsController::class, 'show'])
+    ->name('subscriptions.show')
+    ->middleware('auth');
+Route::post('/suscripcion', [SubscriptionsController::class, 'process'])
+    ->name('subscriptions.process')
+    ->middleware('auth');
+Route::get('/suscripcion/exito', [SubscriptionsController::class, 'success'])
+    ->name('subscriptions.success')
+    ->middleware('auth');
+Route::get('/suscripcion/cancelar', [SubscriptionsController::class, 'delete'])
+    ->name('subscriptions.delete')
+    ->middleware('auth');
+Route::post('/suscripcion/cancelar', [SubscriptionsController::class, 'destroy'])
+    ->name('subscriptions.destroy')
+    ->middleware('auth');

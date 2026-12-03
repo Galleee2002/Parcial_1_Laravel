@@ -15,6 +15,11 @@
                     <li><a class="hover:text-blue-300" href="{{ route('home') }}">Inicio</a></li>
                     <li><a class="hover:text-blue-300" href="{{ route('services.index') }}">Servicios</a></li>
                     <li><a class="hover:text-blue-300" href="{{ route('blog.index') }}">Blog</a></li>
+                    @auth
+                        @if (auth()->user()->role !== 'administrador')
+                            <li><a class="hover:text-blue-300" href="{{ route('subscriptions.show') }}">Suscripción</a></li>
+                        @endif
+                    @endauth
                 </ul>
                 @auth
                     @if (auth()->user()->role === 'administrador')
@@ -87,6 +92,11 @@
                         <li><a class="hover:text-blue-300" href="{{ route('home') }}">Inicio</a></li>
                         <li><a class="hover:text-blue-300" href="{{ route('services.index') }}">Servicios</a></li>
                         <li><a class="hover:text-blue-300" href="{{ route('blog.index') }}">Blog</a></li>
+                        @auth
+                            @if (auth()->user()->role !== 'administrador')
+                                <li><a class="hover:text-blue-300" href="{{ route('subscriptions.show') }}">Suscripción</a></li>
+                            @endif
+                        @endauth
                     </ul>
                 </nav>
 
