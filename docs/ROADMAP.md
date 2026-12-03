@@ -4,7 +4,7 @@ Este orden puede cambiar cuando el docente suba clases nuevas. Si una clase trae
 
 Acá está en qué orden se construye cada feature. Cómo se escribe el código está en [RULES.md](RULES.md). No se pasa al paso siguiente si el anterior no se puede abrir en el navegador.
 
-El proyecto es la raíz de este repositorio, en Laravel 13. `proyecto-docente` no se modifica ni se entrega: es la referencia de cómo escribe el docente (está en `.gitignore`). En disco es el corte de octubre, extraído de `proyecto.rar`: login, `cover`, middleware de edad y géneros. El inventario está en [SEGUNDO_PARCIAL.md](SEGUNDO_PARCIAL.md). El dominio sale de [PRD.md](PRD.md): servicios para locales gastronómicos y un blog. El admin administra entradas; el 2do suma registro, rol, middleware de administrador, contratación y listado de usuarios en los pasos 24 a 29. No se implementa un paso hasta que se pida.
+El proyecto es la raíz de este repositorio, en Laravel 13. `proyecto-docente` no se modifica ni se entrega: es la referencia de cómo escribe el docente (está en `.gitignore`). En disco es el corte de octubre, extraído de `proyecto.rar`: login, `cover`, middleware de edad y géneros. El dominio son servicios para locales gastronómicos y un blog. El admin administra entradas; el 2do suma registro, rol, middleware de administrador, contratación y listado de usuarios en los pasos 24 a 29. No se implementa un paso hasta que se pida.
 
 Lo que el docente muestra y la consigna no pide queda afuera: verificación de edad, mails de reserva, Bootstrap. Lo que el 2do pide se arma con sintaxis ya usada en RestoCode o inventariada en ese archivo (upload de `cover`, `belongsToMany`, middleware propio + alias), con el dominio de RestoCode. El paso 20 ya protege el ABM con `auth` y `redirectGuestsTo`. El rol, el registro, el middleware de administrador, la contratación y el listado de usuarios son los pasos 24 a 28.
 
@@ -104,7 +104,7 @@ Sin sesión, el listado, crear, editar y eliminar (GET y POST) responden 302 a `
 
 Este checklist es la entrega del 1er parcial. Después del paso 23, `posts` volvió a tener `image` y los formularios del ABM suben archivos: el ítem que dice lo contrario quedó viejo. La entrega del 2do es el paso 29.
 
-Archivo `datos.txt` en la raíz, con el texto que pide [PRD.md](PRD.md). Completar carrera, cuatrimestre, año, turno, comisión y apellido y nombre de todos los integrantes.
+Archivo `datos.txt` en la raíz, con los campos que pide [CONSIGNA_FINAL.md](CONSIGNA_FINAL.md). Completar carrera, cuatrimestre, año, turno, comisión y apellido y nombre de todos los integrantes.
 
 Renombrar la base en MySQL y en `DB_DATABASE` del `.env` a `apellido1_apellido2` (hoy es `dw3_kuringhian_garcia`) y correr `php artisan migrate:fresh --seed` contra la base nueva.
 
@@ -220,7 +220,7 @@ Probar: con `admin@restocode.com` se ven los dos usuarios y, en el detalle del u
 
 ### 29. Entrega del 2do — hecho
 
-`datos.txt` en la raíz con carácter “2do parcial” y la estructura de [PRD.md](PRD.md). Carrera, turno y comisión ya están escritos; el cuatrimestre sigue entre corchetes. La base en MySQL y en `DB_DATABASE` del `.env` y del `.env.example` es `kuringhian_garcia`, sin prefijo. `php artisan migrate:fresh --seed` corrió contra esa base.
+`datos.txt` en la raíz con carácter “2do parcial” y los campos de [CONSIGNA_FINAL.md](CONSIGNA_FINAL.md). Carrera, turno y comisión ya están escritos; el cuatrimestre sigue entre corchetes. La base en MySQL y en `DB_DATABASE` del `.env` y del `.env.example` es `kuringhian_garcia`, sin prefijo. `php artisan migrate:fresh --seed` corrió contra esa base.
 
 El zip está en el Escritorio: `kuringhian-milagros_garcia-gael.zip`. Adentro van el proyecto, `datos.txt`, `.env` y `public/build/` (después de `pnpm build`). No entran `proyecto-docente`, `docs/`, `AGENTS.md`, `node_modules`, `vendor`, `.git` ni el link `public/storage`. `php artisan storage:link` queda en local.
 
@@ -228,27 +228,39 @@ El zip está en el Escritorio: `kuringhian-milagros_garcia-gael.zip`. Adentro va
 
 Fuente: [`docs/CONSIGNA_FINAL.md`](CONSIGNA_FINAL.md). Lo que el 2do ya cumple (registro y login propios, rol `administrador` con middleware, ABM de entradas con imagen, listado y detalle de usuarios con servicio contratado, seeders) sigue en los pasos 1 a 29 y no se repite acá.
 
-Hay cuatro puntos de la final que todavía no se implementan. Los dos primeros tienen una decisión abierta; los otros dos dependen de ellas.
+Hay cuatro puntos de la final. F2 está decidido; F1, F3 y F4 se construyen después de F2.
 
 ### F1. Pasarela de pago Mercado Pago en sandbox — prueba hecha, flujo pendiente
 
 Hecho como prueba de la clase: `/mp/test` (`MercadoPagoTestController@show`), con `/mp/test/success` y el aviso firmado `/mp/test/receive-notification`. Usa `config/mercadopago.php` y las variables `MERCADO_PAGO_ACCESS_TOKEN` y `MERCADO_PAGO_WEBHOOK_KEY` del `.env`. Cobra siempre los servicios 1 y 3 y no guarda el pago en la base. Detalle en [`PAGO.md`](PAGO.md).
 
-Pendiente: conectar el cobro al flujo real de contratación o compra (depende de F2), guardar el resultado en la base y dar el pago por hecho solo con el aviso firmado, nunca con la vuelta a `success`.
+Pendiente: conectar el cobro al flujo de contratación de F2 (pago único por plan, sin `preapproval`), crear la fila de `users_have_services` y dar el pago por hecho solo con el aviso firmado, nunca con la vuelta a `success`. No hay tabla de pagos: el resultado queda en la pivot.
 
-### F2. Modelo de negocio — sin definir
+### F2. Modelo de negocio — suscripción (decidido)
 
-La consigna permite elegir entre dos opciones. No se elige todavía:
+Se vende suscripción a un paquete de servicio. Sin carrito ni pedidos.
 
-- **Suscripción:** el usuario administra su plan (cancelar, cambiar, ver desde cuándo está suscripto). Sin carrito.
-- **E-commerce:** carrito de compras, realizar el pedido e historial de pedidos. Con carrito.
+- **Un plan activo por usuario.** Contratar es `attach` en la pivot `users_have_services`. Cambiar de plan reemplaza la fila: `detach` del plan actual y `attach` del nuevo.
+- **Cancelar = `detach`.** Borra la fila de la pivot de ese usuario y ese servicio. No queda historial: el plan deja de figurar como contratado.
+- **Desde cuándo está suscripto:** `created_at` de la fila de la pivot. Al cambiar de plan la fecha se reinicia; no se guarda una fecha aparte.
+- **Pantalla:** `/suscripcion` (GET muestra el plan actual, su fecha y los planes activos; POST cambia el plan) y `/suscripcion/cancelar` (GET pide confirmación; POST hace el `detach`), con el patrón de borrado de `MoviesController` (GET confirmación + POST). Solo usuarios autenticados.
+- **Pago:** Mercado Pago sandbox, pago único por contratación. Sin `preapproval` ni cobros recurrentes. La fila de la pivot se crea solo con el aviso firmado (F1).
+- **Facturación:** sin tabla de pagos. Se calcula con el precio del servicio por la cantidad de filas de la pivot, agrupado por mes de `created_at`.
+- **Seeders:** mínimo dos usuarios comunes con plan, como pide la consigna ("al menos algunos usuarios"). Hoy hay uno: `usuario@restocode.com` con el servicio 1 (`UserHasServiceSeeder`). Se suma un segundo usuario común con un plan activo distinto. El administrador no contrata planes.
 
-En ambos casos, al menos algunos usuarios tienen esa información cargada desde seeders.
+### F3. Perfil de usuario (decidido)
 
-### F3. Perfil de usuario — sin alcance definido
+`proyecto-docente` no tiene edición de usuario: solo `MoviesController@edit` y `update`. Se usa ese mismo patrón, sin `{id}`, sobre `Auth::user()`.
 
-Los usuarios autenticados ven y editan su información. Lo pide la consigna para cualquiera de las dos opciones de F2.
+- **Rutas:** `/perfil` con GET (formulario) y POST (valida y actualiza), con `->middleware('auth')`. Solo para usuarios autenticados.
+- **Campos:** nombre, email (`unique:users,email` ignorando al propio usuario) y contraseña.
+- **Contraseña opcional:** si el campo llega vacío, no cambia. Si llega, se guarda hasheada. Sin confirmación de contraseña, como el registro.
 
-### F4. Dashboard del admin — sin definir
+### F4. Dashboard del admin (decidido)
 
-Pantalla inicial del admin con estadísticas relevantes (plan con más suscriptores, productos más comprados, mes con mayor facturación, etc.). Las métricas dependen de F2.
+`proyecto-docente` no tiene dashboard. Se arma con dos estadísticas de F2:
+
+- **Plan con más suscriptores:** conteo de filas de la pivot por servicio.
+- **Mes con mayor facturación:** suma de precios de las contrataciones por mes de `created_at`.
+
+Ruta `/admin/dashboard`, pantalla inicial del admin. El login pasa a redirigir ahí en lugar de `/admin/posts`. Con `->middleware('auth')` y `->middleware('administrator')`.

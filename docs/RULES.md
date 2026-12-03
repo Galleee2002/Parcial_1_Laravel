@@ -4,7 +4,7 @@ Estas reglas pueden cambiar cuando el docente suba clases nuevas. Si una clase c
 
 Acá está cómo se escribe el código. El orden de las features está en [ROADMAP.md](ROADMAP.md).
 
-La carpeta `proyecto-docente` en disco es el corte de octubre, extraído de `proyecto.rar`. Ahí están el login, `Schema::table` de `cover`, el middleware de edad y `belongsToMany`. El inventario está en [SEGUNDO_PARCIAL.md](SEGUNDO_PARCIAL.md). No se agrega una técnica que esa carpeta no muestre y que el parcial no pida. Cuando el docente deja una alternativa comentada y otra activa, se copia la activa. El dominio (qué páginas y qué tablas) sale de [PRD.md](PRD.md) y de la consigna del parcial ([PARCIAL_2.md](PARCIAL_2.md)).
+La carpeta `proyecto-docente` en disco es el corte de octubre, extraído de `proyecto.rar`. Ahí están el login, `Schema::table` de `cover`, el middleware de edad y `belongsToMany`. No se agrega una técnica que esa carpeta no muestre y que el parcial no pida. Cuando el docente deja una alternativa comentada y otra activa, se copia la activa. El dominio (qué páginas y qué tablas) sale de [CONSIGNA_FINAL.md](CONSIGNA_FINAL.md) y de [ROADMAP.md](ROADMAP.md).
 
 Una feature que la consigna no pide no se agrega aunque el docente la muestre: verificación de edad (`EnsureIsOver18YearsOld`, sesión `is_over_18`), mails de reserva (`MovieReserved`, `MoviesReservationController`) y Bootstrap.
 
@@ -16,11 +16,10 @@ Cuando el parcial obliga a apartarse del docente, la regla lo dice y explica por
 - Form Requests. La validación es `$request->validate()` en el controller.
 - Verbos PUT y DELETE. El formulario se muestra con GET y se procesa con POST.
 - Validación del navegador. No se usan atributos como `required`, `min` o `max`. Los inputs pueden usar `type` (`text`, `email`, `date`, `password`); como `type="email"` activa la validación del navegador, el formulario que lo tenga lleva `novalidate`.
-- Filtrar, ordenar o limitar consultas **hasta que un paso del ROADMAP lo pida**. El docente ahora sí lo muestra: `Movie::with(['rating', 'genres'])->paginate(2)` y `Genre::orderBy('name')`. En RestoCode, hoy, la única excepción hecha es la home: `Post::orderBy('published_at', 'desc')->limit(3)->get()`, porque el 1er parcial pide las últimas 3 entradas. El resto del sitio sigue con `all()` y, si hace falta un subconjunto, `@if` en la vista.
+- Filtrar, ordenar o limitar consultas **hasta que un paso del ROADMAP lo pida**. El docente ahora sí lo muestra: `Movie::with(['rating', 'genres'])->paginate(2)` y `Genre::orderBy('name')`. En RestoCode, hoy, la única excepción hecha es la home: `Post::orderBy('published_at', 'desc')->limit(3)->get()`, porque el 1er parcial pide las últimas 3 entradas. El resto del sitio sigue con `all()` y, si hace falta un subconjunto, `@if` en la vista. Esta restricción es solo para los parciales: en el final se usan `with`, `orderBy` y `paginate` como en el docente (ver CLAUDE.md, "Final exam").
 - Bootstrap y hojas en `public/css`. El docente las carga en sus layouts (su proyecto trae Tailwind y Vite instalados, pero no los usa). La consigna permite Bootstrap o Tailwind; RestoCode usa Tailwind cargado por Vite.
 - Verificación de edad, mails y reservas de películas. El docente los muestra; la consigna del 2do no los pide.
-- Confirmación de contraseña, ABM de usuarios, proceso de compra y `attach` / `sync` / `detach` en un controller. El registro, el rol, el middleware de administrador, la contratación y el listado de usuarios sí los pide el parcial: se arman en los pasos 24 a 28 de [ROADMAP.md](ROADMAP.md), cuando se pida cada paso. Ver [SEGUNDO_PARCIAL.md](SEGUNDO_PARCIAL.md).
-
+- Confirmación de contraseña, ABM de usuarios, proceso de compra y `attach` / `sync` / `detach` en un controller. El registro, el rol, el middleware de administrador, la contratación y el listado de usuarios sí los pide el parcial: se arman en los pasos 24 a 28 de [ROADMAP.md](ROADMAP.md), cuando se pida cada paso.
 ## Pagos (Mercado Pago)
 
 Lo pide la consigna final ([CONSIGNA_FINAL.md](CONSIGNA_FINAL.md)). Estado y pendientes en [ROADMAP.md](ROADMAP.md), sección Final (F1).
@@ -48,7 +47,7 @@ Referencia: `proyecto-docente/app/Http/Controllers/MoviesController.php`, `HomeC
 
 - La clase extiende `Controller` y el nombre termina en `Controller`.
 - Un controller por responsabilidad. La home no lista el ABM. El ABM de entradas no renderiza el sitio público. El login vive en `AuthController`.
-- Lectura: `Model::all()`, `find` o `findOrFail` (salvo las novedades de la home, ver "Qué no se usa"). `with`, `orderBy` y `paginate` existen en el docente; no se usan en RestoCode hasta que el ROADMAP lo pida. Pasar datos con el segundo argumento de `view('carpeta.vista', ['clave' => $valor])`.
+- Lectura: `Model::all()`, `find` o `findOrFail` (salvo las novedades de la home, ver "Qué no se usa"). `with`, `orderBy` y `paginate` existen en el docente; en los parciales no se usan hasta que el ROADMAP lo pida. En el final sí se usan (ver CLAUDE.md, "Final exam"). Pasar datos con el segundo argumento de `view('carpeta.vista', ['clave' => $valor])`.
 - Escritura: `Model::create($data)`, `$modelo->update($data)`, `$modelo->delete()`.
 - `$data` es lo que devuelve `$request->validate()`, como `$credentials` en `AuthController`. No se usa `$_POST` ni `$request->input()` para guardar. El docente guarda con `$request->input()` en `MoviesController`, pero en `AuthController` ya usa el retorno de `validate()`; así solo se guardan campos validados.
 - Después de crear, editar o borrar: `redirect()->route('...')->with('feedback.message', '...')`.

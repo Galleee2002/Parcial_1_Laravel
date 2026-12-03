@@ -6,19 +6,17 @@ No asumas técnicas, tablas ni patrones que no estén en las fuentes de abajo. C
 
 ## Leer primero
 
-1. [`docs/SEGUNDO_PARCIAL.md`](docs/SEGUNDO_PARCIAL.md) — inventario del material docente vs consigna del 2do.
-2. [`docs/PRIMER_PARCIAL.md`](docs/PRIMER_PARCIAL.md) — snapshot del 1er (no reescribirlo con clases nuevas).
-3. [`docs/RULES.md`](docs/RULES.md) — cómo se escribe el código.
-4. [`docs/ROADMAP.md`](docs/ROADMAP.md) — orden de features y qué está hecho.
-5. [`docs/PRD.md`](docs/PRD.md) — dominio y páginas.
-6. Consignas en `docs/`: [`PARCIAL_1.md`](docs/PARCIAL_1.md), [`PARCIAL_2.md`](docs/PARCIAL_2.md) y [`CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md).
-7. [`proyecto-docente/`](proyecto-docente/) — Laravel del docente en disco (local, gitignoreado). Corte de octubre (`proyecto.rar`, 27-oct-2026): login, `cover`, middleware de edad y géneros. No se modifica ni se entrega.
+1. [`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md) — la consigna que se evalúa.
+2. [`docs/RULES.md`](docs/RULES.md) — cómo se escribe el código.
+3. [`docs/ROADMAP.md`](docs/ROADMAP.md) — leer solo la sección `## Final`. Lo anterior es historial del 2do.
+4. [`docs/PAGO.md`](docs/PAGO.md) — al tocar Mercado Pago.
+5. [`proyecto-docente/`](proyecto-docente/) — Laravel del docente en disco (local, gitignoreado). Corte de octubre (`proyecto.rar`, 27-oct-2026): login, `cover`, middleware de edad y géneros. No se modifica ni se entrega.
 
 ## Fuente de verdad
 
-1. **`proyecto-docente/`** (local, gitignoreada). Corte de octubre, extraído de `proyecto.rar`. No se modifica ni se entrega. Ahí están `AuthController`, `EnsureIsOver18YearsOld`, la migración de `cover`, `Movie::rating()` y `Movie::genres()`. El inventario está en [`docs/SEGUNDO_PARCIAL.md`](docs/SEGUNDO_PARCIAL.md). Copiá la técnica activa, no las alternativas comentadas.
+1. **`proyecto-docente/`** (local, gitignoreada). Corte de octubre, extraído de `proyecto.rar`. No se modifica ni se entrega. Ahí están `AuthController`, `EnsureIsOver18YearsOld`, la migración de `cover`, `Movie::rating()` y `Movie::genres()`. Copiá la técnica activa, no las alternativas comentadas.
 2. **Consignas** en `docs/` (ahora manda la final: [`CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)).
-3. **RULES / ROADMAP / PRD**, actualizados cuando una clase nueva los contradiga.
+3. **RULES / ROADMAP**, actualizados cuando una clase nueva los contradiga.
 
 Si el docente muestra algo que el parcial no pide, no se agrega. Si el parcial obliga a apartarse, la excepción se documenta en RULES y se justifica.
 
@@ -56,7 +54,7 @@ No hay `datos.txt`.
 
 ## Qué hay en `proyecto-docente` y qué no se copia
 
-En disco, `proyecto-docente` es el corte de octubre. Ahí están `AuthController`, `EnsureIsOver18YearsOld`, `belongsToMany` y la migración de `cover`. El inventario está en [`docs/SEGUNDO_PARCIAL.md`](docs/SEGUNDO_PARCIAL.md).
+En disco, `proyecto-docente` es el corte de octubre. Ahí están `AuthController`, `EnsureIsOver18YearsOld`, `belongsToMany` y la migración de `cover`.
 
 Ya copiado a RestoCode (paso 20): `redirectGuestsTo` + `middleware('auth')` en el ABM.
 
@@ -69,8 +67,8 @@ No se copia, aunque la carpeta lo tenga:
 - Bootstrap, `public/css`, PK `movie_id`, comentarios largos de cursada.
 - `$request->input()` para guardar (en RestoCode `$data` sale de `validate()`).
 - Vistas `movies/*` ni el dominio cine (`ratings`, `genres`).
-- `with`, `orderBy`, `paginate`, salvo la excepción ya hecha de las 3 novedades de la home.
-- `attach` / `sync` / `detach` en un controller. La pivot del paso 27 se carga solo en el seeder.
+- `with`, `orderBy`, `paginate`, salvo la excepción ya hecha de las 3 novedades de la home. (Solo parciales; en el final se usan, ver CLAUDE.md.)
+- `attach` / `sync` / `detach` en un controller. La pivot del paso 27 se carga solo en el seeder. (Solo parciales; en el final se usan, ver CLAUDE.md.)
 
 El registro ya está (paso 25): `showRegisterForm` y `processRegister` en el `AuthController`, rol `usuario`. El middleware de administrador ya está (paso 26). La contratación ya está (paso 27): pivot `users_have_services`, `User::services()`, `Service::users()` y una fila en `UserHasServiceSeeder`. El listado y el detalle de usuarios ya están (paso 28): `AdminUsersController` en `/admin/usuarios` y `/admin/usuarios/{id}`. El rol ya está (paso 24). No se implementa un paso hasta que se pida. Dos excepciones, porque no están en la carpeta ni en la cursada:
 
@@ -83,7 +81,7 @@ El registro ya está (paso 25): `showRegisterForm` y `processRegister` en el `Au
 - Form Requests. Validación: `$request->validate()` en el controller, mensajes en español.
 - PUT / DELETE. GET muestra el form, POST lo procesa. Todo POST lleva `@csrf`.
 - Atributos HTML de validación (`required`, `min`, `max`). Con `type="email"` el form lleva `novalidate`.
-- `with` / `orderBy` / `paginate` en RestoCode hasta que el ROADMAP lo pida (excepción hecha: 3 novedades de la home).
+- `with` / `orderBy` / `paginate` en RestoCode hasta que el ROADMAP lo pida (excepción hecha: 3 novedades de la home). Solo parciales; en el final se usan, ver CLAUDE.md.
 - Carrito de compras.
 - `{!! !!}` para datos de la base.
 
@@ -93,9 +91,9 @@ Nombres de ruta, `$fillable`, `route()`, PHPDoc, `feedback.message` / `feedback.
 
 Los pasos 22, 23, 24, 25, 26, 27 y 28 están hechos. El paso 29 no se implementa salvo que el usuario pida ese paso en el turno. El orden que sigue es la entrega.
 
-La final ([`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)) está en la sección Final de [`docs/ROADMAP.md`](docs/ROADMAP.md). La prueba de Mercado Pago existe; el flujo de pago real, el modelo de negocio (suscripción o e-commerce), el perfil de usuario y el dashboard todavía no están definidos. No se implementan hasta que el usuario los defina.
+La final ([`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)) está en la sección Final de [`docs/ROADMAP.md`](docs/ROADMAP.md). La prueba de Mercado Pago existe. El modelo de negocio está decidido: suscripción (F2). El flujo de pago real se construye según F1. El perfil (F3) y el dashboard (F4) están decididos en esa sección. No tienen patrón en `proyecto-docente`: se arman con el patrón más cercano que allí se indica.
 
-Detalle en [`docs/ROADMAP.md`](docs/ROADMAP.md) y en [`docs/SEGUNDO_PARCIAL.md`](docs/SEGUNDO_PARCIAL.md).
+Detalle en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Entrega (zip de Classroom)
 

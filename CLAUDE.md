@@ -4,11 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project context
 
-RestoCode is a Laravel 13 site (PHP ^8.3, MySQL, Tailwind 4 + Vite 8) for a university "Portales y Comercio Electrónico" exam: a public site (home, services, blog) plus an admin panel that manages blog posts. [AGENTS.md](AGENTS.md) is the authoritative guide, written in Spanish, and overrides framework defaults. Read it, and the `docs/` files it lists (RULES.md, ROADMAP.md, PRD.md, SEGUNDO_PARCIAL.md), before changing code.
+RestoCode is a Laravel 13 site (PHP ^8.3, MySQL, Tailwind 4 + Vite 8) for a university "Portales y Comercio Electrónico" exam: a public site (home, services, blog) plus an admin panel that manages blog posts. [AGENTS.md](AGENTS.md) is the authoritative guide, written in Spanish, and overrides framework defaults. Read it, and the `docs/` files it lists (RULES.md, CONSIGNA_FINAL.md and the Final section of ROADMAP.md; PAGO.md when touching Mercado Pago), before changing code.
 
-- Work follows the ROADMAP step by step. Steps 1–23 are done. Steps 24–28 (user–service relations, custom admin middleware, registration, roles) are not implemented unless the user asks for them explicitly.
+- Work follows the ROADMAP step by step. Steps 1–28 are done (2do parcial). Step 29 is not implemented unless the user asks for it explicitly. The final exam is in the "Final exam" section below.
 - Do not add features the exam does not require, even if the instructor's reference project has them (age verification, booking mails, Bootstrap).
 - `proyecto-docente/` is the instructor's reference project. It is gitignored, must not be modified or shipped, and only its active (non-commented) syntax is copied.
+
+## Final exam: follow proyecto-docente, invent nothing
+
+The final exam ([docs/CONSIGNA_FINAL.md](docs/CONSIGNA_FINAL.md)) is built with the same syntax and workflow as the instructor's active code in `proyecto-docente/`. Do not invent new patterns, helpers, packages, folder structures or naming styles that the reference does not use.
+
+The patterns the 1st and 2nd parciales restricted are allowed in the final, because the instructor's code uses them: `attach`, `sync` and `detach` in controllers, and `with`, `orderBy` and `paginate`. The restrictions listed in [AGENTS.md](AGENTS.md) and [docs/RULES.md](docs/RULES.md) apply only to the parciales, not to the final.
+
+- Before writing any final feature, read the matching file in `proyecto-docente/` and copy its active (non-commented) syntax. Adapt only the domain names: `movies` → `services` or `posts`, `Movie` → `Service` or `Post`, `movie_id` → `id` (see the "Equivalencia" in [AGENTS.md](AGENTS.md)).
+- Patterns to reuse, with their reference files:
+  - Routes (`routes/web.php`): one `Route::get` or `Route::post` per call with `->name()`. GET shows the form or the confirmation, POST processes it. Each protected route carries `->middleware('auth')`. Ids use `->whereNumber()`. Route model binding is used as in `MoviesController@show` and `delete`.
+  - Middleware aliases (`bootstrap/app.php`): `$middleware->alias([...])` and `$middleware->redirectGuestsTo(...)`. Middleware shape: `app/Http/Middleware/EnsureIsOver18YearsOld.php` (`handle(Request $request, Closure $next)`, `$request->route(...)`, `return $next($request)`). Copy the structure only, never its age-verification logic.
+  - Auth: `AuthController` (`showForm`, `processForm`, `processLogout`), `Auth::attempt`, `$request->session()->invalidate()` and `regenerateToken()` on logout.
+  - Controllers: inline `$request->validate([...], [...])` with Spanish messages in the second argument. Save with `Model::create($data)` and `$fillable`. Flash with `->with('feedback.message', ...)`. Uploads with `$request->file(...)->store('folder', 'public')`, and removal with `Storage::exists` and `Storage::delete`.
+  - Relations: `belongsTo` and `belongsToMany` with explicit pivot table and keys, as in `Movie::genres()`. Pivot writes in controllers are the docente pattern and are used in the final: `attach` on create, `sync` on update, `detach` before delete, as in `MoviesController@store`, `update` and `destroy`. Read lists with `with([...])` and `paginate` as in `MoviesController@index`, and sort with `orderBy('name')` as in `MoviesController@create`.
+  - Deletion: GET confirmation, POST `destroy`, with `DB::transaction` (or manual `beginTransaction`/`commit`/`rollBack`) around the pivot detach and the delete, as in `MoviesController@destroy`.
+  - Models: `$fillable` on every model. `Attribute::make` accessors for transformations, as in `Movie::price()`.
+  - Seeders: `DB::table('...')->insert([...])` with `Hash::make()` for passwords, called from `DatabaseSeeder` with `$this->call([...])`.
+- Do not copy from the reference: `AgeVerificationController` and its views, `MoviesReservationController`, `MovieReserved` mail, Bootstrap, pagination views, `dd()`, `echo`, commented-out code, and long course comments.
+- Do not read or modify `proyecto-docente/.env`. The folder is read-only reference material.
+- Where the reference has no pattern for something the final requires (for example the Mercado Pago purchase flow, the user profile or the dashboard), stop and ask the user what to build. Do not invent a new pattern. The open items are in the Final section of [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Commands
 
