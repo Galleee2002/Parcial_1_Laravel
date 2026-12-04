@@ -236,7 +236,10 @@ Hecho como prueba de la clase: `/mp/test` (`MercadoPagoTestController@show`), co
 
 El cobro real está en `/suscripcion` (`SubscriptionsController`). Pago único por plan, sin `preapproval` y sin tabla de pagos. Al elegir un plan se crea la orden con cURL (con la verificación de SSL desactivada, como la clase) y se guarda el id en la sesión. La fila de `users_have_services` se crea al volver a `/suscripcion/exito`: `detach` del plan anterior y `attach` del nuevo. La query de esa vuelta no elige el plan; si viene vacía, no se contrata. El aviso sigue solo verificando la firma y escribiendo el log. Detalle en [`PAGO.md`](PAGO.md).
 
-### F2. Modelo de negocio — suscripción (decidido)
+### F2. Modelo de negocio — suscripción — hecho
+
+Guía de estudio en [`SUSCRIPCION.md`](SUSCRIPCION.md). La facturación por mes se calcula en F4.
+
 
 Se vende suscripción a un paquete de servicio. Sin carrito ni pedidos.
 

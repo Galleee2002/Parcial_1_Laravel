@@ -258,7 +258,7 @@ session()->forget('subscription.service_id');
 
 `$request->query()` son los datos que Mercado Pago agrega a la dirección. El `if` solo mira si hay alguno. El id del plan sale de `session('subscription.service_id')`, guardado en `process()` antes de ir a pagar.
 
-`detach()` borra la fila anterior. `attach()` crea la nueva y, por `withTimestamps()`, le pone `created_at` de ahora.
+`detach()` borra la fila anterior. `attach()` crea la nueva y, por `withTimestamps()`, le pone `created_at` de ahora. El plan en sí está explicado en [`SUSCRIPCION.md`](SUSCRIPCION.md).
 
 Si abrís `/suscripcion/exito` a mano, sin datos en la dirección, `$request->query()` queda `[]` y no se contrata.
 
