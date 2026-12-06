@@ -2,8 +2,12 @@
     <x-slot:title>Inicio</x-slot:title>
 
     <x-slot:hero>
-        <section class="w-full bg-zinc-900 text-white">
-            <div class="mx-auto max-w-6xl px-4 py-24 md:py-40">
+        <section
+            class="relative w-full bg-zinc-900 bg-cover bg-no-repeat text-white"
+            style="background-image: url('{{ asset('img/' . rawurlencode('Café moderno con menú QR y tecnología.png')) }}'); background-position: center 62%;"
+        >
+            <div class="absolute inset-0 bg-gradient-to-r from-zinc-900/80 via-zinc-900/55 to-zinc-900/25" aria-hidden="true"></div>
+            <div class="relative mx-auto max-w-6xl px-4 py-24 md:py-40">
                 <h1 class="max-w-xl text-4xl font-semibold md:text-5xl">Digitalizá tu local gastronómico</h1>
                 <p class="mt-4 max-w-md text-zinc-200">Menús QR, sitios web y reservas para restaurantes, bares y cafeterías.</p>
                 <a class="mt-8 inline-block rounded bg-blue-600 px-5 py-3 text-sm font-medium hover:bg-blue-500" href="{{ route('services.index') }}">Ver servicios</a>
