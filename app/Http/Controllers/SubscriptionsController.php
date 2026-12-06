@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Contratación de un plan: un pago único por Mercado Pago y una fila en la pivot.
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 class SubscriptionsController extends Controller
 {
     /**
-     * Muestra el plan actual y los planes activos para contratar.
+     * Muestra las contrataciones del usuario y los planes activos para contratar.
      */
     public function show()
     {
@@ -21,7 +22,7 @@ class SubscriptionsController extends Controller
         }
 
         return view('subscriptions.show', [
-            'current' => Auth::user()->services()->first(),
+            'contracts' => Auth::user()->services,
             'services' => Service::where('is_active', true)->get(),
         ]);
     }
@@ -49,15 +50,6 @@ class SubscriptionsController extends Controller
             return redirect()
                 ->route('subscriptions.show')
                 ->with('feedback.message', 'Ese plan no está disponible.')
-                ->with('feedback.type', 'danger');
-        }
-
-        $current = Auth::user()->services()->first();
-
-        if ($current && (int) $current->id === (int) $service->id) {
-            return redirect()
-                ->route('subscriptions.show')
-                ->with('feedback.message', 'Ya tenés el plan '.$service->title.'.')
                 ->with('feedback.type', 'danger');
         }
 
@@ -150,62 +142,63 @@ class SubscriptionsController extends Controller
         }
 
         $user = Auth::user();
-        $user->services()->detach();
         $user->services()->attach($service->id);
         session()->forget('subscription.service_id');
 
         return redirect()
             ->route('subscriptions.show')
-            ->with('feedback.message', 'Ya estás suscripto al plan '.$service->title.'.');
+            ->with('feedback.message', 'Contrataste el plan '.$service->title.'.');
     }
 
     /**
-     * Pide confirmación antes de cancelar el plan actual.
+     * Pide confirmación antes de cancelar una contratación.
      */
-    public function delete()
+    public function delete(int $id)
     {
         if ($redirect = $this->redirectIfAdministrator()) {
             return $redirect;
         }
 
-        $current = Auth::user()->services()->first();
+        $service = Auth::user()->services()->wherePivot('id', $id)->first();
 
-        if (! $current) {
+        if (! $service) {
             return redirect()
                 ->route('subscriptions.show')
-                ->with('feedback.message', 'No tenés un plan para cancelar.')
+                ->with('feedback.message', 'No tenés esa contratación para cancelar.')
                 ->with('feedback.type', 'danger');
         }
 
         return view('subscriptions.delete', [
-            'service' => $current,
+            'service' => $service,
         ]);
     }
 
     /**
-     * Quita el plan actual del usuario.
+     * Quita una contratación del usuario.
      */
-    public function destroy()
+    public function destroy(int $id)
     {
         if ($redirect = $this->redirectIfAdministrator()) {
             return $redirect;
         }
 
-        $user = Auth::user();
-        $current = $user->services()->first();
+        $service = Auth::user()->services()->wherePivot('id', $id)->first();
 
-        if (! $current) {
+        if (! $service) {
             return redirect()
                 ->route('subscriptions.show')
-                ->with('feedback.message', 'No tenés un plan para cancelar.')
+                ->with('feedback.message', 'No tenés esa contratación para cancelar.')
                 ->with('feedback.type', 'danger');
         }
 
-        $user->services()->detach();
+        DB::table('users_have_services')
+            ->where('id', $id)
+            ->where('user_fk', Auth::id())
+            ->delete();
 
         return redirect()
             ->route('subscriptions.show')
-            ->with('feedback.message', 'Cancelaste el plan '.$current->title.'.');
+            ->with('feedback.message', 'Cancelaste el plan '.$service->title.'.');
     }
 
     /**

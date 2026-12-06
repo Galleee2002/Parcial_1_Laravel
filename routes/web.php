@@ -67,9 +67,11 @@ Route::post('/suscripcion', [SubscriptionsController::class, 'process'])
 Route::get('/suscripcion/exito', [SubscriptionsController::class, 'success'])
     ->name('subscriptions.success')
     ->middleware('auth');
-Route::get('/suscripcion/cancelar', [SubscriptionsController::class, 'delete'])
+Route::get('/suscripcion/cancelar/{id}', [SubscriptionsController::class, 'delete'])
     ->name('subscriptions.delete')
+    ->whereNumber('id')
     ->middleware('auth');
-Route::post('/suscripcion/cancelar', [SubscriptionsController::class, 'destroy'])
+Route::post('/suscripcion/cancelar/{id}', [SubscriptionsController::class, 'destroy'])
     ->name('subscriptions.destroy')
+    ->whereNumber('id')
     ->middleware('auth');

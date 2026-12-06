@@ -1,6 +1,6 @@
 # Guía de estudio: el pago de la suscripción
 
-RestoCode cobra un plan por vez, en el sandbox de Mercado Pago. No hay carrito ni cobro recurrente. No hay tabla de pagos: el plan queda en la pivot `users_have_services`.
+RestoCode cobra cada contratación en el sandbox de Mercado Pago. No hay carrito ni cobro recurrente. No hay tabla de pagos: cada contratación queda como una fila en la pivot `users_have_services`.
 
 ```php
 // app/Models/User.php
@@ -13,11 +13,11 @@ public function services()
         'service_fk',
         'id',
         'id',
-    )->withTimestamps();
+    )->withTimestamps()->withPivot('id');
 }
 ```
 
-`withTimestamps()` hace que `attach()` complete `created_at`. Esa fecha es el "desde cuándo está suscripto".
+`withTimestamps()` hace que `attach()` complete `created_at`. Esa fecha es cuándo se hizo esa contratación. `withPivot('id')` sirve para cancelar una fila concreta.
 
 La prueba de la clase sigue en `/mp/test` y no guarda nada. El cobro que contrata es `/suscripcion`.
 
@@ -49,12 +49,12 @@ return redirect()
     ->with('feedback.type', 'danger');
 ```
 
-En esa pantalla ves el plan actual, desde cuándo está (`created_at` de la fila) y los planes activos. Cada uno tiene un botón "Contratar". El plan que ya tenés no se vuelve a cobrar.
+En esa pantalla ves tus contrataciones con fecha (`created_at` de cada fila) y los planes activos. Cada plan activo tiene un botón "Contratar"; se puede volver a contratar el mismo.
 
 ```php
 // SubscriptionsController::show()
 return view('subscriptions.show', [
-    'current' => Auth::user()->services()->first(),
+    'contracts' => Auth::user()->services,
     'services' => Service::where('is_active', true)->get(),
 ]);
 ```
@@ -109,22 +109,13 @@ $service = Service::findOrFail($data['service_id']);
 $price = (string) $service->price;
 ```
 
-Si el plan no está activo, o ya es el tuyo, no se arma el cobro.
+Si el plan no está activo, no se arma el cobro. Recontratar el mismo plan sí está permitido.
 
 ```php
 if (! $service->is_active) {
     return redirect()
         ->route('subscriptions.show')
         ->with('feedback.message', 'Ese plan no está disponible.')
-        ->with('feedback.type', 'danger');
-}
-
-$current = Auth::user()->services()->first();
-
-if ($current && (int) $current->id === (int) $service->id) {
-    return redirect()
-        ->route('subscriptions.show')
-        ->with('feedback.message', 'Ya tenés el plan '.$service->title.'.')
         ->with('feedback.type', 'danger');
 }
 ```
@@ -235,7 +226,7 @@ Route::get('/suscripcion/exito', [SubscriptionsController::class, 'success'])
 
 Esos datos se pueden cambiar a mano. El sitio no los usa para elegir el plan. El plan es el que quedó en la sesión al armar la orden.
 
-Si la sesión tiene un plan y la vuelta trae algún dato, se borra el plan anterior y se crea la fila del nuevo. La fecha vuelve a empezar. Después se olvida la sesión y volvés a `/suscripcion`.
+Si la sesión tiene un plan y la vuelta trae algún dato, se crea una fila nueva con `attach`. Las contrataciones anteriores siguen. Después se olvida la sesión y volvés a `/suscripcion`.
 
 ```php
 // SubscriptionsController::success()
@@ -251,14 +242,13 @@ if (! $serviceId || $request->query() === []) {
 $service = Service::find($serviceId);
 
 $user = Auth::user();
-$user->services()->detach();
 $user->services()->attach($service->id);
 session()->forget('subscription.service_id');
 ```
 
 `$request->query()` son los datos que Mercado Pago agrega a la dirección. El `if` solo mira si hay alguno. El id del plan sale de `session('subscription.service_id')`, guardado en `process()` antes de ir a pagar.
 
-`detach()` borra la fila anterior. `attach()` crea la nueva y, por `withTimestamps()`, le pone `created_at` de ahora. El plan en sí está explicado en [`SUSCRIPCION.md`](SUSCRIPCION.md).
+`attach()` crea la fila y, por `withTimestamps()`, le pone `created_at` de ahora. El plan en sí está explicado en [`SUSCRIPCION.md`](SUSCRIPCION.md).
 
 Si abrís `/suscripcion/exito` a mano, sin datos en la dirección, `$request->query()` queda `[]` y no se contrata.
 
@@ -306,33 +296,36 @@ En tu computadora ese aviso no llega solo. Mercado Pago necesita una dirección 
 
 ## Cancelar
 
-`/suscripcion/cancelar` pide confirmación y, al confirmar, borra la fila de ese usuario. No pasa por Mercado Pago y no borra el servicio. Si no hay plan, no hay nada que cancelar.
+`/suscripcion/cancelar/{id}` pide confirmación y, al confirmar, borra **esa** fila de la pivot (`id` de la contratación). No pasa por Mercado Pago y no borra el servicio. Si la fila no es del usuario, no hay nada que cancelar.
 
 ```php
-Route::get('/suscripcion/cancelar', [SubscriptionsController::class, 'delete'])
+Route::get('/suscripcion/cancelar/{id}', [SubscriptionsController::class, 'delete'])
     ->name('subscriptions.delete')
+    ->whereNumber('id')
     ->middleware('auth');
-Route::post('/suscripcion/cancelar', [SubscriptionsController::class, 'destroy'])
+Route::post('/suscripcion/cancelar/{id}', [SubscriptionsController::class, 'destroy'])
     ->name('subscriptions.destroy')
+    ->whereNumber('id')
     ->middleware('auth');
 ```
 
 ```blade
 {{-- resources/views/subscriptions/delete.blade.php --}}
-<form action="{{ route('subscriptions.destroy') }}" method="post">
+<form action="{{ route('subscriptions.destroy', $service->pivot->id) }}" method="post">
     @csrf
-    <button type="submit">Cancelar plan</button>
+    <button type="submit">Cancelar contratación</button>
 </form>
 ```
 
 ```php
 // SubscriptionsController::destroy()
-$current = $user->services()->first();
-
-$user->services()->detach();
+DB::table('users_have_services')
+    ->where('id', $id)
+    ->where('user_fk', Auth::id())
+    ->delete();
 ```
 
-`detach()` sin id saca todas las filas de la pivot de ese usuario. El servicio sigue en la tabla `services`.
+Se borra por `id` de la pivot. No se usa `detach($serviceId)`: borraría todas las contrataciones de ese servicio. El servicio sigue en la tabla `services`.
 
 ## Qué completar
 

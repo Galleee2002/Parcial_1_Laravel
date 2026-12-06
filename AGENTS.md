@@ -91,7 +91,7 @@ Nombres de ruta, `$fillable`, `route()`, PHPDoc, `feedback.message` / `feedback.
 
 Los pasos 22, 23, 24, 25, 26, 27 y 28 están hechos. El paso 29 no se implementa salvo que el usuario pida ese paso en el turno. El orden que sigue es la entrega.
 
-La final ([`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)) está en la sección Final de [`docs/ROADMAP.md`](docs/ROADMAP.md). La prueba de Mercado Pago existe. El modelo de negocio está decidido: suscripción (F2). El flujo de pago real se construye según F1. El perfil (F3) y el dashboard (F4) están decididos en esa sección. No tienen patrón en `proyecto-docente`: se arman con el patrón más cercano que allí se indica.
+La final ([`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)) está en la sección Final de [`docs/ROADMAP.md`](docs/ROADMAP.md). La prueba de Mercado Pago existe. El modelo de negocio (F2) es suscripción con contrataciones acumulables: cada fila de `users_have_services` es una contratación (mismo servicio varias veces permitido; fecha en admin y en `/suscripcion`). El flujo de pago real se construye según F1. El perfil (F3) y el dashboard (F4) están decididos en esa sección. No tienen patrón en `proyecto-docente`: se arman con el patrón más cercano que allí se indica.
 
 Detalle en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

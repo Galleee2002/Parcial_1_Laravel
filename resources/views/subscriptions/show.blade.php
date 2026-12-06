@@ -2,9 +2,9 @@
     <x-slot:title>Suscripción</x-slot:title>
 
     <header class="flex flex-col items-center text-center">
-        <p class="text-sm uppercase tracking-widest text-blue-600">Tu plan</p>
+        <p class="text-sm uppercase tracking-widest text-blue-600">Tus planes</p>
         <h1 class="mt-2 text-3xl font-semibold">Suscripción</h1>
-        <p class="mt-2 max-w-md text-zinc-600">Un plan activo por cuenta. Cambiarlo reemplaza al anterior.</p>
+        <p class="mt-2 max-w-md text-zinc-600">Podés contratar el mismo plan más de una vez. Cada contratación queda con su fecha.</p>
     </header>
 
     @if ($errors->any())
@@ -18,19 +18,21 @@
     @endif
 
     <section class="mx-auto mt-12 max-w-3xl rounded-md border-2 border-dashed border-zinc-300 p-6">
-        <h2 class="text-xl font-semibold">Plan actual</h2>
+        <h2 class="text-xl font-semibold">Mis contrataciones</h2>
 
-        @if ($current)
-            <p class="mt-4 text-lg font-medium">{{ $current->title }}</p>
-            <p class="mt-1 text-zinc-600">${{ $current->price }}</p>
-            <p class="mt-2 text-sm text-zinc-500">
-                Suscripto desde
-                <time datetime="{{ $current->pivot->created_at }}">{{ $current->pivot->created_at }}</time>
-            </p>
-            <a class="mt-4 inline-block text-sm font-medium text-red-700 underline" href="{{ route('subscriptions.delete') }}">Cancelar plan</a>
-        @else
-            <p class="mt-4 text-zinc-600">No tenés un plan activo.</p>
-        @endif
+        @forelse ($contracts as $service)
+            <article class="mt-4 border-t border-zinc-200 pt-4">
+                <p class="text-lg font-medium">{{ $service->title }}</p>
+                <p class="mt-1 text-zinc-600">${{ $service->price }}</p>
+                <p class="mt-2 text-sm text-zinc-500">
+                    Contratado el
+                    <time datetime="{{ $service->pivot->created_at }}">{{ $service->pivot->created_at }}</time>
+                </p>
+                <a class="mt-4 inline-block text-sm font-medium text-red-700 underline" href="{{ route('subscriptions.delete', $service->pivot->id) }}">Cancelar</a>
+            </article>
+        @empty
+            <p class="mt-4 text-zinc-600">No tenés contrataciones.</p>
+        @endforelse
     </section>
 
     <section class="mx-auto mt-12 max-w-3xl">
@@ -47,14 +49,10 @@
                     <p class="mt-2 max-w-xl text-zinc-600">{{ $service->short_description }}</p>
 
                     <div class="mt-4">
-                        @if ($current && (int) $current->id === (int) $service->id)
-                            <p class="text-sm font-medium text-blue-600">Plan actual</p>
-                        @else
-                            <form action="{{ route('subscriptions.process') }}" method="post">
-                                @csrf
-                                <button class="rounded bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-500" type="submit" name="service_id" value="{{ $service->id }}">Contratar</button>
-                            </form>
-                        @endif
+                        <form action="{{ route('subscriptions.process') }}" method="post">
+                            @csrf
+                            <button class="rounded bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-500" type="submit" name="service_id" value="{{ $service->id }}">Contratar</button>
+                        </form>
                     </div>
                 </article>
             @endforeach

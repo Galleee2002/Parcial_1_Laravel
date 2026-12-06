@@ -31,6 +31,10 @@
                 <article class="mt-4 border-t border-zinc-200 pt-4">
                     <h3 class="font-medium">{{ $service->title }}</h3>
                     <p class="mt-1 text-lg font-semibold">${{ $service->price }}</p>
+                    <p class="mt-2 text-sm text-zinc-500">
+                        Contratado el
+                        <time datetime="{{ $service->pivot->created_at }}">{{ $service->pivot->created_at }}</time>
+                    </p>
                 </article>
             @empty
                 <p class="mt-4 text-zinc-600">Sin servicios contratados.</p>

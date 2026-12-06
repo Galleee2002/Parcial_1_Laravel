@@ -1,6 +1,6 @@
 # Guía de estudio: la suscripción
 
-RestoCode vende suscripción a un servicio. Cada usuario común tiene un plan activo por vez. Lo puede contratar, cambiar y cancelar. No hay carrito, pedidos, historial ni tabla de pagos: el plan es una fila en la pivot `users_have_services`.
+RestoCode vende suscripción a un servicio. Cada contratación es una fila en la pivot `users_have_services`. El mismo usuario puede contratar el mismo servicio más de una vez. No hay carrito ni tabla de pagos.
 
 ```php
 // app/Models/User.php
@@ -13,11 +13,11 @@ public function services()
         'service_fk',
         'id',
         'id',
-    )->withTimestamps();
+    )->withTimestamps()->withPivot('id');
 }
 ```
 
-Los argumentos son, en orden: el modelo relacionado, la tabla pivot, la FK de este modelo, la FK del otro, la PK de este y la PK del otro. Es la misma forma que `Movie::genres()` en el proyecto del docente.
+Los argumentos son, en orden: el modelo relacionado, la tabla pivot, la FK de este modelo, la FK del otro, la PK de este y la PK del otro. Es la misma forma que `Movie::genres()` en el proyecto del docente. `withPivot('id')` hace falta porque la pivot tiene PK propia y cancelar apunta a una fila concreta.
 
 La relación está definida de los dos lados. En `Service`, las dos FKs van al revés.
 
@@ -32,11 +32,11 @@ public function users()
         'user_fk',
         'id',
         'id',
-    )->withTimestamps();
+    )->withTimestamps()->withPivot('id');
 }
 ```
 
-Cómo se cobra está en [`PAGO.md`](PAGO.md). Acá está qué pasa con el plan.
+Cómo se cobra está en [`PAGO.md`](PAGO.md). Acá está qué pasa con las contrataciones.
 
 ## La tabla
 
@@ -45,30 +45,34 @@ La pivot se crea con su propia migración.
 ```php
 // database/migrations/2026_11_08_120000_create_users_have_services_table.php
 Schema::create('users_have_services', function (Blueprint $table) {
+    $table->id();
+
     $table->foreignId('user_fk')->constrained(table: 'users', column: 'id');
 
     $table->unsignedBigInteger('service_fk');
     $table->foreign('service_fk')->references('id')->on('services');
 
     $table->timestamps();
-
-    $table->primary(['user_fk', 'service_fk']);
 });
 ```
 
-La clave primaria es la combinación de las dos FKs. La misma persona no puede tener dos filas del mismo servicio.
+La clave primaria es `id`, no la combinación de las dos FKs. Así la misma persona puede tener varias filas del mismo servicio. En el docente, `movies_have_genres` usa PK compuesta; acá se aparta a propósito para el historial de contrataciones.
 
-La base sí dejaría que tenga dos servicios distintos. La regla de un solo plan la cumple el controller, que borra el anterior antes de crear el nuevo.
-
-`timestamps()` agrega `created_at` y `updated_at`. `created_at` es el "desde cuándo está suscripto". No hay otra columna de fecha.
+`timestamps()` agrega `created_at` y `updated_at`. `created_at` es la fecha de esa contratación. No hay otra columna de fecha.
 
 ## Los datos cargados
 
-La consigna pide que algunos usuarios ya tengan plan desde los seeders. `UserSeeder` carga un administrador (id 1) y dos usuarios comunes (ids 2 y 3). `UserHasServiceSeeder` les da un plan a los dos comunes.
+La consigna pide que algunos usuarios ya tengan plan desde los seeders. `UserSeeder` carga un administrador (id 1) y dos usuarios comunes (ids 2 y 3). `UserHasServiceSeeder` les da contrataciones a los dos comunes; el usuario 2 tiene dos filas del mismo servicio para mostrar recontratación.
 
 ```php
 // database/seeders/UserHasServiceSeeder.php
 DB::table('users_have_services')->insert([
+    [
+        'user_fk' => 2,
+        'service_fk' => 1,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ],
     [
         'user_fk' => 2,
         'service_fk' => 1,
@@ -84,7 +88,7 @@ DB::table('users_have_services')->insert([
 ]);
 ```
 
-`usuario@restocode.com` queda con el Menú QR Básico y `cliente@restocode.com` con la Landing Gastronómica. El administrador no tiene filas.
+`usuario@restocode.com` queda con el Menú QR Básico dos veces y `cliente@restocode.com` con la Landing Gastronómica. El administrador no tiene filas.
 
 ```php
 // database/seeders/DatabaseSeeder.php
@@ -100,7 +104,7 @@ El orden importa. `UserHasServiceSeeder` va último porque sus FKs apuntan a usu
 
 ## Dónde se abre
 
-La dirección es `/suscripcion`. Cancelar tiene la suya.
+La dirección es `/suscripcion`. Cancelar lleva el `id` de la fila de la pivot.
 
 ```php
 // routes/web.php
@@ -113,11 +117,13 @@ Route::post('/suscripcion', [SubscriptionsController::class, 'process'])
 Route::get('/suscripcion/exito', [SubscriptionsController::class, 'success'])
     ->name('subscriptions.success')
     ->middleware('auth');
-Route::get('/suscripcion/cancelar', [SubscriptionsController::class, 'delete'])
+Route::get('/suscripcion/cancelar/{id}', [SubscriptionsController::class, 'delete'])
     ->name('subscriptions.delete')
+    ->whereNumber('id')
     ->middleware('auth');
-Route::post('/suscripcion/cancelar', [SubscriptionsController::class, 'destroy'])
+Route::post('/suscripcion/cancelar/{id}', [SubscriptionsController::class, 'destroy'])
     ->name('subscriptions.destroy')
+    ->whereNumber('id')
     ->middleware('auth');
 ```
 
@@ -161,53 +167,49 @@ En el menú, el enlace "Suscripción" aparece solo para el usuario común.
 
 El botón "Contratar" del detalle de un servicio también lleva a `/suscripcion`.
 
-## Qué plan tengo
+## Qué contrataciones tengo
 
 ```php
 // SubscriptionsController::show()
 return view('subscriptions.show', [
-    'current' => Auth::user()->services()->first(),
+    'contracts' => Auth::user()->services,
     'services' => Service::where('is_active', true)->get(),
 ]);
 ```
 
-`Auth::user()` es la persona que inició sesión. `services()->first()` trae su plan, o `null` si no tiene. No hay ids en la dirección: nadie puede mirar el plan de otra persona cambiando la URL.
+`Auth::user()` es la persona que inició sesión. `services` trae todas sus contrataciones. No hay ids de usuario en la dirección: nadie puede mirar las de otra persona cambiando la URL.
 
-La lista de abajo muestra solo los servicios activos.
+La lista de abajo muestra solo los servicios activos. Cada uno tiene botón "Contratar", aunque ya lo hayas contratado.
 
 ```blade
 {{-- resources/views/subscriptions/show.blade.php --}}
-@if ($current)
-    <p>{{ $current->title }}</p>
-    <p>${{ $current->price }}</p>
+@forelse ($contracts as $service)
+    <p>{{ $service->title }}</p>
+    <p>${{ $service->price }}</p>
     <p>
-        Suscripto desde
-        <time datetime="{{ $current->pivot->created_at }}">{{ $current->pivot->created_at }}</time>
+        Contratado el
+        <time datetime="{{ $service->pivot->created_at }}">{{ $service->pivot->created_at }}</time>
     </p>
-    <a href="{{ route('subscriptions.delete') }}">Cancelar plan</a>
-@else
-    <p>No tenés un plan activo.</p>
-@endif
+    <a href="{{ route('subscriptions.delete', $service->pivot->id) }}">Cancelar</a>
+@empty
+    <p>No tenés contrataciones.</p>
+@endforelse
 ```
 
 Los ejemplos de Blade de esta guía van sin las clases de Tailwind.
 
-`$current->pivot` es la fila de `users_have_services` que une a esta persona con ese servicio. De ahí sale la fecha. `pivot->created_at` llega completo gracias a `withTimestamps()`.
+`$service->pivot` es la fila de `users_have_services` de esa contratación. De ahí salen la fecha y el `id` para cancelar. `pivot->created_at` llega completo gracias a `withTimestamps()`.
 
-## Contratar o cambiar
+## Contratar
 
-Contratar y cambiar son la misma acción. Cada plan que no es el tuyo tiene un botón "Contratar".
+Cada plan activo tiene un botón "Contratar". Contratar otra vez el mismo plan suma otra fila.
 
 ```blade
 {{-- resources/views/subscriptions/show.blade.php --}}
-@if ($current && (int) $current->id === (int) $service->id)
-    <p>Plan actual</p>
-@else
-    <form action="{{ route('subscriptions.process') }}" method="post">
-        @csrf
-        <button type="submit" name="service_id" value="{{ $service->id }}">Contratar</button>
-    </form>
-@endif
+<form action="{{ route('subscriptions.process') }}" method="post">
+    @csrf
+    <button type="submit" name="service_id" value="{{ $service->id }}">Contratar</button>
+</form>
 ```
 
 El POST no escribe la suscripción. Primero valida.
@@ -223,7 +225,7 @@ $data = $request->validate([
 ]);
 ```
 
-`exists:services,id` comprueba que ese id esté en la tabla. Después el controller rechaza dos casos más: un plan inactivo y el plan que ya tenés. Aunque la vista no muestre esos botones, alguien puede armar el formulario a mano.
+`exists:services,id` comprueba que ese id esté en la tabla. Después el controller rechaza un plan inactivo. Aunque la vista no muestre ese botón, alguien puede armar el formulario a mano.
 
 Si todo está bien, crea la orden en Mercado Pago y guarda en la sesión qué plan elegiste.
 
@@ -232,9 +234,9 @@ Si todo está bien, crea la orden en Mercado Pago y guarda en la sesión qué pl
 session(['subscription.service_id' => $service->id]);
 ```
 
-Hasta acá tu plan es el de antes. Si no pagás, no cambia. Si Mercado Pago no devuelve un link, volvés a `/suscripcion` con "No se pudo iniciar el pago. Intentá de nuevo.".
+Hasta acá tus contrataciones son las de antes. Si no pagás, no cambia. Si Mercado Pago no devuelve un link, volvés a `/suscripcion` con "No se pudo iniciar el pago. Intentá de nuevo.".
 
-## Cuando el plan cambia
+## Cuando se confirma el pago
 
 Mercado Pago te devuelve a `/suscripcion/exito`. Ahí se escribe la pivot.
 
@@ -257,71 +259,70 @@ Esos datos no prueban que el pago exista. Quien arme una orden y escriba la dire
 ```php
 // SubscriptionsController::success()
 $user = Auth::user();
-$user->services()->detach();
 $user->services()->attach($service->id);
 session()->forget('subscription.service_id');
 
 return redirect()
     ->route('subscriptions.show')
-    ->with('feedback.message', 'Ya estás suscripto al plan '.$service->title.'.');
+    ->with('feedback.message', 'Contrataste el plan '.$service->title.'.');
 ```
 
-`detach()` sin id borra las filas de ese usuario. `attach()` crea la nueva y le pone `created_at` de ahora. Por eso, al cambiar de plan, la fecha vuelve a empezar.
+Solo `attach()`. No se borra ninguna fila anterior: cada pago suma una contratación con su `created_at`.
 
 `session()->forget()` borra el plan guardado, así que recargar la página de éxito no lo contrata otra vez.
 
 ## Cancelar
 
-Cancelar tiene dos pasos, como borrar una entrada. El GET pide confirmación.
+Cancelar tiene dos pasos, como borrar una entrada. El GET pide confirmación de **una** fila, por el `id` de la pivot.
 
 ```php
 // SubscriptionsController::delete()
-$current = Auth::user()->services()->first();
+$service = Auth::user()->services()->wherePivot('id', $id)->first();
 
-if (! $current) {
+if (! $service) {
     return redirect()
         ->route('subscriptions.show')
-        ->with('feedback.message', 'No tenés un plan para cancelar.')
+        ->with('feedback.message', 'No tenés esa contratación para cancelar.')
         ->with('feedback.type', 'danger');
 }
 
 return view('subscriptions.delete', [
-    'service' => $current,
+    'service' => $service,
 ]);
 ```
 
-La pantalla muestra el plan, su precio, desde cuándo está y un formulario.
+La pantalla muestra el plan, su precio, la fecha y un formulario.
 
 ```blade
 {{-- resources/views/subscriptions/delete.blade.php --}}
-<form action="{{ route('subscriptions.destroy') }}" method="post">
+<form action="{{ route('subscriptions.destroy', $service->pivot->id) }}" method="post">
     @csrf
-    <button type="submit">Cancelar plan</button>
+    <button type="submit">Cancelar contratación</button>
 </form>
 <a href="{{ route('subscriptions.show') }}">Volver</a>
 ```
 
-El POST borra la fila.
+El POST borra esa fila. No se usa `detach($serviceId)`: borraría todas las contrataciones de ese servicio.
 
 ```php
 // SubscriptionsController::destroy()
-$user = Auth::user();
-$current = $user->services()->first();
-
-$user->services()->detach();
+DB::table('users_have_services')
+    ->where('id', $id)
+    ->where('user_fk', Auth::id())
+    ->delete();
 
 return redirect()
     ->route('subscriptions.show')
-    ->with('feedback.message', 'Cancelaste el plan '.$current->title.'.');
+    ->with('feedback.message', 'Cancelaste el plan '.$service->title.'.');
 ```
 
-Antes del `detach()`, el método repite el control de `delete()`: sin plan, no hay nada que cancelar. `$current` se guarda antes de borrar para poder nombrar el plan en el mensaje.
+Antes del delete, el método repite el control de `delete()`: sin esa fila del usuario, no hay nada que cancelar. `$service` se guarda antes de borrar para poder nombrar el plan en el mensaje.
 
-`detach()` borra la fila de la pivot. El servicio sigue en `services` y no queda historial. Es una sola consulta, así que no necesita transacción. Cancelar no pasa por Mercado Pago y no devuelve plata.
+Es una sola consulta, así que no necesita transacción. Cancelar no pasa por Mercado Pago y no devuelve plata.
 
 ## Qué ve el administrador
 
-El administrador no contrata, pero ve qué contrató cada usuario en `/admin/usuarios/{id}`.
+El administrador no contrata, pero ve las contrataciones de cada usuario en `/admin/usuarios/{id}`, con fecha.
 
 ```blade
 {{-- resources/views/admin/users/show.blade.php --}}
@@ -329,13 +330,17 @@ El administrador no contrata, pero ve qué contrató cada usuario en `/admin/usu
     <article>
         <h3>{{ $service->title }}</h3>
         <p>${{ $service->price }}</p>
+        <p>
+            Contratado el
+            <time datetime="{{ $service->pivot->created_at }}">{{ $service->pivot->created_at }}</time>
+        </p>
     </article>
 @empty
     <p>Sin servicios contratados.</p>
 @endforelse
 ```
 
-`$user->services`, sin paréntesis, trae la colección ya cargada. `$user->services()`, con paréntesis, devuelve la relación, y sobre ella se llama a `first()`, `attach()` o `detach()`.
+`$user->services`, sin paréntesis, trae la colección ya cargada. `$user->services()`, con paréntesis, devuelve la relación, y sobre ella se llama a `attach()`, `wherePivot()` u otras.
 
 ## Cómo probarlo
 
@@ -343,6 +348,6 @@ El administrador no contrata, pero ve qué contrató cada usuario en `/admin/usu
 php artisan migrate:fresh --seed
 ```
 
-Ese comando borra la base y la vuelve a cargar. Después entrá con `usuario@restocode.com` y abrí `/suscripcion`. Tenés que ver el Menú QR Básico con su fecha. Al iniciar sesión, el sitio intenta llevarte al panel y te muestra un aviso de permisos: es el login de siempre, y desde el menú llegás a "Suscripción".
+Ese comando borra la base y la vuelve a cargar. Después entrá con `usuario@restocode.com` y abrí `/suscripcion`. Tenés que ver dos contrataciones del Menú QR Básico con su fecha. Al iniciar sesión, el sitio intenta llevarte al panel y te muestra un aviso de permisos: es el login de siempre, y desde el menú llegás a "Suscripción".
 
 Para contratar otro plan hace falta `MERCADO_PAGO_ACCESS_TOKEN` en el `.env`. Está explicado en [`PAGO.md`](PAGO.md). Cancelar funciona sin el token.

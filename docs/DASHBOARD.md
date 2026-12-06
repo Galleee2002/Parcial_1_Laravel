@@ -105,6 +105,7 @@ Pruebas:
 ## Lo que no hace
 
 - No filtra por rango de fechas ni por año.
-- No cuenta cancelaciones: `detach` borra la fila y ese cobro deja de figurar.
+- No cuenta cancelaciones: borrar una fila de la pivot saca ese cobro de las estadísticas.
+- El conteo y la facturación van por filas de contratación: varias del mismo plan suman.
 - No calcula facturación real: es el precio del plan por cantidad de filas, sin tabla de pagos.
 - No tiene pruebas automáticas: solo existe `ExampleTest`.

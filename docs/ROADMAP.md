@@ -234,22 +234,21 @@ Hay cuatro puntos de la final. F1, F2, F3 y F4 están hechos.
 
 Hecho como prueba de la clase: `/mp/test` (`MercadoPagoTestController@show`), con `/mp/test/success` y el aviso firmado `/mp/test/receive-notification`. Usa `config/mercadopago.php` y las variables `MERCADO_PAGO_ACCESS_TOKEN` y `MERCADO_PAGO_WEBHOOK_KEY` del `.env`. Cobra siempre los servicios 1 y 3 y no guarda el pago en la base.
 
-El cobro real está en `/suscripcion` (`SubscriptionsController`). Pago único por plan, sin `preapproval` y sin tabla de pagos. Al elegir un plan se crea la orden con cURL (con la verificación de SSL desactivada, como la clase) y se guarda el id en la sesión. La fila de `users_have_services` se crea al volver a `/suscripcion/exito`: `detach` del plan anterior y `attach` del nuevo. La query de esa vuelta no elige el plan; si viene vacía, no se contrata. El aviso sigue solo verificando la firma y escribiendo el log. Detalle en [`PAGO.md`](PAGO.md).
+El cobro real está en `/suscripcion` (`SubscriptionsController`). Pago único por plan, sin `preapproval` y sin tabla de pagos. Al elegir un plan se crea la orden con cURL (con la verificación de SSL desactivada, como la clase) y se guarda el id en la sesión. La fila de `users_have_services` se crea al volver a `/suscripcion/exito` con `attach` (sin borrar filas anteriores). La query de esa vuelta no elige el plan; si viene vacía, no se contrata. El aviso sigue solo verificando la firma y escribiendo el log. Detalle en [`PAGO.md`](PAGO.md).
 
 ### F2. Modelo de negocio — suscripción — hecho
 
 Guía de estudio en [`SUSCRIPCION.md`](SUSCRIPCION.md). La facturación por mes se calcula en F4.
 
+Se vende suscripción a un paquete de servicio. Sin carrito ni pedidos. Cada fila de la pivot es una contratación; el mismo usuario puede contratar el mismo servicio más de una vez.
 
-Se vende suscripción a un paquete de servicio. Sin carrito ni pedidos.
-
-- **Un plan activo por usuario.** Contratar es `attach` en la pivot `users_have_services`. Cambiar de plan reemplaza la fila: `detach` del plan actual y `attach` del nuevo.
-- **Cancelar = `detach`.** Borra la fila de la pivot de ese usuario y ese servicio. No queda historial: el plan deja de figurar como contratado.
-- **Desde cuándo está suscripto:** `created_at` de la fila de la pivot. Al cambiar de plan la fecha se reinicia; no se guarda una fecha aparte.
-- **Pantalla:** `/suscripcion` (GET muestra el plan actual, su fecha y los planes activos; POST cambia el plan) y `/suscripcion/cancelar` (GET pide confirmación; POST hace el `detach`), con el patrón de borrado de `MoviesController` (GET confirmación + POST). Solo usuarios autenticados.
+- **Contrataciones acumulables.** Contratar es `attach` en la pivot `users_have_services`. No se reemplaza el plan anterior: cada pago suma una fila. La pivot tiene PK `id` (no PK compuesta) para permitir el mismo par usuario–servicio varias veces.
+- **Cancelar = borrar una fila por `id`.** `GET/POST /suscripcion/cancelar/{id}` con el patrón de borrado de `MoviesController`. Se borra con `DB::table(...)->where('id', $id)->where('user_fk', ...)->delete()`; no se usa `detach($serviceId)` porque borraría todas las del mismo servicio.
+- **Fecha de contratación:** `created_at` de la fila de la pivot. Se muestra en `/suscripcion` y en `/admin/usuarios/{id}`.
+- **Pantalla:** `/suscripcion` (GET lista todas las contrataciones con fecha y los planes activos; POST inicia el pago). Solo usuarios autenticados.
 - **Pago:** Mercado Pago sandbox, pago único por contratación. Sin `preapproval` ni cobros recurrentes. La fila de la pivot se crea al volver de `/suscripcion/exito` (F1). El aviso firmado no escribe la pivot.
-- **Facturación:** sin tabla de pagos. Se calcula con el precio del servicio por la cantidad de filas de la pivot, agrupado por mes de `created_at`.
-- **Seeders:** dos usuarios comunes con plan: `usuario@restocode.com` con el servicio 1 y `cliente@restocode.com` con el servicio 2 (`UserHasServiceSeeder`). El administrador no contrata planes.
+- **Facturación:** sin tabla de pagos. Se calcula con el precio del servicio por la cantidad de filas de la pivot, agrupado por mes de `created_at`. Varias contrataciones del mismo plan suman.
+- **Seeders:** `usuario@restocode.com` con dos filas del servicio 1 y `cliente@restocode.com` con el servicio 2 (`UserHasServiceSeeder`). El administrador no contrata planes.
 
 ### F3. Perfil de usuario — hecho
 
