@@ -83,13 +83,15 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => 'required',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required',
+            'password' => ['required', 'min:8', 'regex:/[^A-Za-z0-9\s]/'],
         ], [
             'name.required' => 'El nombre es obligatorio.',
             'email.required' => 'El email es obligatorio.',
             'email.email' => 'El email no tiene un formato válido.',
             'email.unique' => 'Ese email ya está registrado.',
             'password.required' => 'La contraseña es obligatoria.',
+            'password.min' => 'La contraseña tiene que tener al menos :min caracteres.',
+            'password.regex' => 'La contraseña tiene que incluir al menos un carácter especial.',
         ]);
 
         $password = $data['password'];
