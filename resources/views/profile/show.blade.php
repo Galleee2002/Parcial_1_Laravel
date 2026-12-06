@@ -60,12 +60,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium" for="password">Contraseña</label>
+                    <label class="block text-sm font-medium" for="password">Nueva contraseña</label>
                     <input
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Ingresá tu contraseña"
+                        placeholder="Ingresá tu nueva contraseña"
                         @class([
                             'mt-1 w-full rounded-lg border bg-zinc-100 px-4 py-3 placeholder:text-zinc-400',
                             'border-transparent' => ! $errors->has('password'),
