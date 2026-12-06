@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminPostsController;
 use App\Http\Controllers\AdminUsersController;
 use App\Http\Controllers\AuthController;
@@ -26,6 +27,8 @@ Route::post('/admin/logout', [AuthController::class, 'processLogout'])->name('au
 
 Route::get('/registro', [AuthController::class, 'showRegisterForm'])->name('auth.register.form');
 Route::post('/registro', [AuthController::class, 'processRegister'])->name('auth.register.process');
+
+Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard')->middleware('auth')->middleware('administrator');
 
 Route::get('/admin/posts', [AdminPostsController::class, 'index'])->name('admin.posts.index')->middleware('auth')->middleware('administrator');
 Route::get('/admin/posts/crear', [AdminPostsController::class, 'create'])->name('admin.posts.create')->middleware('auth')->middleware('administrator');

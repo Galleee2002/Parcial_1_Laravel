@@ -116,6 +116,8 @@ El email nuevo no pide verificación. La tabla `users` tiene `email_verified_at`
 
 ## Cómo probarlo
 
+Probado en el navegador: todos los casos de abajo pasan.
+
 ```powershell
 php artisan migrate:fresh --seed
 php artisan serve
