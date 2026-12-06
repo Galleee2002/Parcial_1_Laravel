@@ -228,7 +228,7 @@ El zip está en el Escritorio: `kuringhian-milagros_garcia-gael.zip`. Adentro va
 
 Fuente: [`docs/CONSIGNA_FINAL.md`](CONSIGNA_FINAL.md). Lo que el 2do ya cumple (registro y login propios, rol `administrador` con middleware, ABM de entradas con imagen, listado y detalle de usuarios con servicio contratado, seeders) sigue en los pasos 1 a 29 y no se repite acá.
 
-Hay cuatro puntos de la final. F1 y F2 están hechos. F3 y F4 siguen pendientes.
+Hay cuatro puntos de la final. F1, F2, F3 y F4 están hechos.
 
 ### F1. Pasarela de pago Mercado Pago en sandbox — hecho
 
@@ -251,17 +251,17 @@ Se vende suscripción a un paquete de servicio. Sin carrito ni pedidos.
 - **Facturación:** sin tabla de pagos. Se calcula con el precio del servicio por la cantidad de filas de la pivot, agrupado por mes de `created_at`.
 - **Seeders:** dos usuarios comunes con plan: `usuario@restocode.com` con el servicio 1 y `cliente@restocode.com` con el servicio 2 (`UserHasServiceSeeder`). El administrador no contrata planes.
 
-### F3. Perfil de usuario (decidido)
+### F3. Perfil de usuario — hecho
 
-`proyecto-docente` no tiene edición de usuario: solo `MoviesController@edit` y `update`. Se usa ese mismo patrón, sin `{id}`, sobre `Auth::user()`.
+Guía de estudio en [`PERFIL.md`](PERFIL.md). `proyecto-docente` no tiene edición de usuario: solo `MoviesController@edit` y `update`. Se usó ese mismo patrón, sin `{id}`, sobre `Auth::user()`.
 
 - **Rutas:** `/perfil` con GET (formulario) y POST (valida y actualiza), con `->middleware('auth')`. Solo para usuarios autenticados.
 - **Campos:** nombre, email (`unique:users,email` ignorando al propio usuario) y contraseña.
-- **Contraseña opcional:** si el campo llega vacío, no cambia. Si llega, se guarda hasheada. Sin confirmación de contraseña, como el registro.
+- **Contraseña obligatoria:** el campo no puede llegar vacío. Se guarda hasheada. Sin confirmación de contraseña, como el registro.
 
-### F4. Dashboard del admin (decidido)
+### F4. Dashboard del admin — hecho
 
-`proyecto-docente` no tiene dashboard. Se arma con dos estadísticas de F2:
+Guía de estudio en [`DASHBOARD.md`](DASHBOARD.md). `proyecto-docente` no tiene dashboard. Se arma con dos estadísticas de F2:
 
 - **Plan con más suscriptores:** conteo de filas de la pivot por servicio.
 - **Mes con mayor facturación:** suma de precios de las contrataciones por mes de `created_at`.

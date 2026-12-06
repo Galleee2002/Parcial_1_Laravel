@@ -46,7 +46,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()
-            ->route('admin.posts.index')
+            ->route('admin.dashboard')
             ->with('feedback.message', 'Sesión iniciada con éxito. ¡Hola de nuevo!');
     }
 

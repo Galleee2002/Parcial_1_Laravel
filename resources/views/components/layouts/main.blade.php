@@ -24,7 +24,7 @@
                 </ul>
                 @auth
                     @if (auth()->user()->role === 'administrador')
-                        <a class="flex size-9 items-center justify-center rounded-full hover:bg-blue-300 hover:text-zinc-900" href="{{ route('admin.posts.index') }}" aria-label="Panel">
+                        <a class="flex size-9 items-center justify-center rounded-full hover:bg-blue-300 hover:text-zinc-900" href="{{ route('admin.dashboard') }}" aria-label="Panel">
                             <i data-lucide="layout-dashboard" class="size-5"></i>
                         </a>
                     @else

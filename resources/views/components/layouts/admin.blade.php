@@ -13,13 +13,27 @@
                 <i data-lucide="chevron-left" class="size-4" aria-hidden="true"></i>
             </button>
 
-            <a class="flex items-center gap-3 px-3 text-base font-semibold" href="{{ route('admin.posts.index') }}">
+            <a class="flex items-center gap-3 px-3 text-base font-semibold" href="{{ route('admin.dashboard') }}">
                 <i data-lucide="utensils-crossed" class="size-5 shrink-0" aria-hidden="true"></i>
                 <span class="whitespace-nowrap" data-sidebar-label>RestoCode · Admin</span>
             </a>
 
             <nav class="mt-8 flex-1">
                 <ul class="flex flex-col gap-1 text-sm font-semibold">
+                    <li>
+                        <a @class([
+                            'flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-zinc-800 hover:text-white',
+                            'bg-zinc-800 text-white' => request()->routeIs('admin.dashboard'),
+                            'text-zinc-300' => ! request()->routeIs('admin.dashboard'),
+                        ]) href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+                            <i data-lucide="layout-dashboard" @class([
+                                'size-5 shrink-0',
+                                'text-blue-300' => request()->routeIs('admin.dashboard'),
+                                'text-zinc-400' => ! request()->routeIs('admin.dashboard'),
+                            ]) aria-hidden="true"></i>
+                            <span data-sidebar-label>Dashboard</span>
+                        </a>
+                    </li>
                     <li>
                         <a @class([
                             'flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-zinc-800 hover:text-white',
