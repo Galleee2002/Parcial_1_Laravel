@@ -19,6 +19,7 @@
                         @if (auth()->user()->role !== 'administrador')
                             <li><a class="hover:text-blue-300" href="{{ route('subscriptions.show') }}">Suscripción</a></li>
                         @endif
+                        <li><a class="hover:text-blue-300" href="{{ route('profile.show') }}">Perfil</a></li>
                     @endauth
                 </ul>
                 @auth
@@ -96,6 +97,7 @@
                             @if (auth()->user()->role !== 'administrador')
                                 <li><a class="hover:text-blue-300" href="{{ route('subscriptions.show') }}">Suscripción</a></li>
                             @endif
+                            <li><a class="hover:text-blue-300" href="{{ route('profile.show') }}">Perfil</a></li>
                         @endauth
                     </ul>
                 </nav>

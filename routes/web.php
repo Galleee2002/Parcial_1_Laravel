@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MercadoPagoTestController;
 use App\Http\Controllers\PostsController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\SubscriptionsController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -46,6 +47,13 @@ Route::get('/mp/test/success', [MercadoPagoTestController::class, 'success'])
 Route::post('/mp/test/receive-notification', [MercadoPagoTestController::class, 'receiveNotification'])
     ->withoutMiddleware(PreventRequestForgery::class)
     ->name('mp.test.receiveNotification');
+
+Route::get('/perfil', [ProfileController::class, 'show'])
+    ->name('profile.show')
+    ->middleware('auth');
+Route::post('/perfil', [ProfileController::class, 'update'])
+    ->name('profile.update')
+    ->middleware('auth');
 
 Route::get('/suscripcion', [SubscriptionsController::class, 'show'])
     ->name('subscriptions.show')
