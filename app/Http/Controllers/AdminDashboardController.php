@@ -28,20 +28,30 @@ class AdminDashboardController extends Controller
             foreach ($service->users as $user) {
                 $month = Carbon::parse($user->pivot->created_at)->format('Y-m');
 
-                $billingByMonth[$month] = ($billingByMonth[$month] ?? 0) + $service->price;
+                if (!isset($billingByMonth[$month])) {
+                    $billingByMonth[$month] = 0;
+                }
+
+                $billingByMonth[$month] = $billingByMonth[$month] + $service->price;
             }
         }
 
         krsort($billingByMonth);
 
         $topMonth = null;
+        $topTotal = 0;
 
-        if ($billingByMonth !== []) {
-            $topMonthKey = array_keys($billingByMonth, max($billingByMonth))[0];
+        foreach ($billingByMonth as $month => $total) {
+            if ($topMonth === null || $total > $topTotal) {
+                $topMonth = $month;
+                $topTotal = $total;
+            }
+        }
 
+        if ($topMonth !== null) {
             $topMonth = [
-                'month' => $topMonthKey,
-                'total' => $billingByMonth[$topMonthKey],
+                'month' => $topMonth,
+                'total' => $topTotal,
             ];
         }
 
