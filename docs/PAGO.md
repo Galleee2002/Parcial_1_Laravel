@@ -19,7 +19,7 @@ public function services()
 
 `withTimestamps()` hace que `attach()` complete `created_at`. Esa fecha es cuándo se hizo esa contratación. `withPivot('id')` sirve para cancelar una fila concreta.
 
-La prueba de la clase sigue en `/mp/test` y no guarda nada. El cobro que contrata es `/suscripcion`.
+El cobro que contrata es `/suscripcion`.
 
 ## Dónde se abre
 
@@ -122,7 +122,7 @@ if (! $service->is_active) {
 
 ## Qué le pedimos a Mercado Pago
 
-Al apretar "Contratar", el sitio arma la orden y se la manda a Mercado Pago, igual que la prueba de la clase:
+Al apretar "Contratar", el sitio arma la orden y se la manda a Mercado Pago:
 
 - Es un pago online.
 - Va el total, que es el precio de ese plan.
@@ -211,7 +211,7 @@ if (! $checkoutUrl) {
 }
 ```
 
-La petición desactiva la verificación de SSL, igual que la prueba de la clase. Sin eso, cURL no llega a Mercado Pago desde esta computadora. Si la llamada tarda más de 20 segundos, se corta y también muestra el error. Esas dos opciones son `CURLOPT_SSL_VERIFYPEER` y `CURLOPT_TIMEOUT` en el bloque de arriba.
+La petición desactiva la verificación de SSL. Sin eso, cURL no llega a Mercado Pago desde esta computadora. Si la llamada tarda más de 20 segundos, se corta y también muestra el error. Esas dos opciones son `CURLOPT_SSL_VERIFYPEER` y `CURLOPT_TIMEOUT` en el bloque de arriba.
 
 ## Si el pago sale bien
 
@@ -251,48 +251,6 @@ session()->forget('subscription.service_id');
 `attach()` crea la fila y, por `withTimestamps()`, le pone `created_at` de ahora. El plan en sí está explicado en [`SUSCRIPCION.md`](SUSCRIPCION.md).
 
 Si abrís `/suscripcion/exito` a mano, sin datos en la dirección, `$request->query()` queda `[]` y no se contrata.
-
-## El aviso
-
-La prueba de la clase sigue en `/mp/test/receive-notification`.
-
-```php
-// routes/web.php
-Route::post('/mp/test/receive-notification', [MercadoPagoTestController::class, 'receiveNotification'])
-    ->withoutMiddleware(PreventRequestForgery::class)
-    ->name('mp.test.receiveNotification');
-```
-
-Esa dirección no pide que haya alguien logueado. Por eso no lleva `middleware('auth')`. `withoutMiddleware(PreventRequestForgery::class)` saca el token CSRF: Mercado Pago no lo manda y, si no se saca, Laravel responde 419.
-
-Mercado Pago manda una firma. El sitio la vuelve a calcular con la clave secreta. Si no coincide, no acepta el aviso. Si coincide, lo anota en el registro del sitio.
-
-```php
-// MercadoPagoTestController::receiveNotification()
-$dataId = $request->query('data_id');
-$requestId = $request->header('x-request-id');
-$signature = $request->header('x-signature');
-$webhookKey = config('mercadopago.webhook-key');
-
-$signatureParts = explode(',', $signature);
-$signatureTS = substr($signatureParts[0], 3);
-$verificationHash = substr($signatureParts[1], 3);
-
-$manifest = "id:$dataId;request-id:$requestId;ts:$signatureTS;";
-$calculatedHash = hash_hmac('sha256', $manifest, $webhookKey);
-
-if (! hash_equals($calculatedHash, $verificationHash)) {
-    throw new \Exception('La validación de la notificación falló.');
-}
-
-Log::info('La verificación de autenticidad es correcta.');
-```
-
-La firma llega como `ts=...,v1=...`. `substr(..., 3)` salta el `ts=` y el `v1=`. `hash_hmac` recalcula el hash con la clave del `.env`. `hash_equals` compara sin filtrar, por tiempos, si coinciden.
-
-El aviso no escribe la suscripción. En ese método no hay `attach()` ni `detach()`. Para el final, la clase acepta dar el pago por hecho al volver de `/suscripcion/exito`.
-
-En tu computadora ese aviso no llega solo. Mercado Pago necesita una dirección pública para poder llamarla.
 
 ## Cancelar
 
@@ -347,15 +305,4 @@ config('mercadopago.webhook-key');
 - `MERCADO_PAGO_ACCESS_TOKEN`: el token de tu aplicación de Mercado Pago. Viaja en el header `Authorization: Bearer ...` al crear la orden.
 - `MERCADO_PAGO_WEBHOOK_KEY`: la clave secreta del aviso. Es el tercer argumento de `hash_hmac`.
 
-Sin la primera, el botón de pago no aparece. La segunda se usa solo cuando llega el aviso.
-
-## La prueba de la clase
-
-`/mp/test` cobra siempre los servicios 1 y 3 y no guarda el pago. Sirve para ver la orden, el botón y el aviso. La contratación real es la de arriba.
-
-```php
-// MercadoPagoTestController::show()
-$services = Service::whereIn('id', [1, 3])->get();
-```
-
-Esa pantalla no llama a `attach()`. La suscripción solo se escribe en `SubscriptionsController::success()`.
+Sin la primera, el botón de pago no aparece.

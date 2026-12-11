@@ -232,9 +232,7 @@ Hay cuatro puntos de la final. F1, F2, F3 y F4 están hechos.
 
 ### F1. Pasarela de pago Mercado Pago en sandbox — hecho
 
-Hecho como prueba de la clase: `/mp/test` (`MercadoPagoTestController@show`), con `/mp/test/success` y el aviso firmado `/mp/test/receive-notification`. Usa `config/mercadopago.php` y las variables `MERCADO_PAGO_ACCESS_TOKEN` y `MERCADO_PAGO_WEBHOOK_KEY` del `.env`. Cobra siempre los servicios 1 y 3 y no guarda el pago en la base.
-
-El cobro real está en `/suscripcion` (`SubscriptionsController`). Pago único por plan, sin `preapproval` y sin tabla de pagos. Al elegir un plan se crea la orden con cURL (con la verificación de SSL desactivada, como la clase) y se guarda el id en la sesión. La fila de `users_have_services` se crea al volver a `/suscripcion/exito` con `attach` (sin borrar filas anteriores). La query de esa vuelta no elige el plan; si viene vacía, no se contrata. El aviso sigue solo verificando la firma y escribiendo el log. Detalle en [`PAGO.md`](PAGO.md).
+El cobro está en `/suscripcion` (`SubscriptionsController`). Pago único por plan, sin `preapproval` y sin tabla de pagos. Al elegir un plan se crea la orden con cURL (con la verificación de SSL desactivada) y se guarda el id en la sesión. La fila de `users_have_services` se crea al volver a `/suscripcion/exito` con `attach` (sin borrar filas anteriores). La query de esa vuelta no elige el plan; si viene vacía, no se contrata. Detalle en [`PAGO.md`](PAGO.md).
 
 ### F2. Modelo de negocio — suscripción — hecho
 

@@ -22,7 +22,7 @@ navegador → routes/web.php → middleware → controlador → modelo (Eloquent
 | Archivo | Tipo | Tabla o rol | Quién lo usa |
 |---|---|---|---|
 | `Post.php` | Modelo | Tabla `posts` (entradas del blog) | `PostsController`, `AdminPostsController`, `HomeController` |
-| `Service.php` | Modelo | Tabla `services` (planes) | `ServicesController`, `HomeController`, `SubscriptionsController`, `AdminDashboardController`, `MercadoPagoTestController` |
+| `Service.php` | Modelo | Tabla `services` (planes) | `ServicesController`, `HomeController`, `SubscriptionsController`, `AdminDashboardController` |
 | `User.php` | Modelo | Tabla `users`, es el modelo de autenticación | `AuthController`, `ProfileController`, `AdminUsersController`, `SubscriptionsController`, `AdminDashboardController` |
 | `EnsureIsAdministrator.php` | Middleware | Alias `administrator` | Rutas `/admin/*` (dashboard, posts y usuarios) |
 

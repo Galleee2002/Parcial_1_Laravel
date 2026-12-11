@@ -38,7 +38,6 @@ Rutas en [`routes/web.php`](routes/web.php):
 - Auth propia: `auth.login.form` / `auth.login.process` (`/admin/login`), `auth.logout.process` (`POST /admin/logout`).
 - ABM: `admin.posts.*` (listar, crear, editar, eliminar con GET de confirmación + POST), cada una con `->middleware('auth')` y `->middleware('administrator')`.
 - Usuarios: `admin.users.index` (`/admin/usuarios`) y `admin.users.show` (`/admin/usuarios/{id}`), con `->middleware('auth')` y `->middleware('administrator')`. Sin alta, edición ni baja.
-- Prueba de Mercado Pago (clase): `mp.test.show` (`/mp/test`) y `mp.test.success`, con `auth`; `mp.test.receiveNotification` no lleva `auth` y valida la firma. Ver [`docs/PAGO.md`](docs/PAGO.md).
 
 Controllers: `HomeController`, `ServicesController`, `PostsController`, `AdminPostsController`, `AdminUsersController`, `AuthController` (`Auth::attempt`, `session()->regenerate()` al entrar).
 

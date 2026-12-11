@@ -307,7 +307,7 @@ foreach (Service::with('users')->get() as $service) {
 
 ### 3.9 `SubscriptionsController`
 
-Es el controlador más complejo del proyecto. Maneja la contratación de planes con Mercado Pago, la confirmación al volver del pago y la cancelación. La explicación completa del flujo de pago está en [`PAGO.md`](PAGO.md) y de la pivot en [`SUSCRIPCION.md`](SUSCRIPCION.md). Acá va el resumen de los métodos.
+Es el controlador más complejo del proyecto. Maneja la contratación de planes con Mercado Pago, la confirmación al volver del pago y la cancelación.
 
 | Método | Ruta | Hace |
 |---|---|---|
@@ -387,34 +387,3 @@ Usa el `id` de la pivot, no el del servicio. Si usara `detach($serviceId)`, borr
 - ¿Por qué `attach` y no `sync`? `sync` reemplaza todas las filas; acá queremos sumar una contratación nueva.
 - ¿Por qué el plan sale de la sesión y no de la URL? Porque la URL de vuelta la puede escribir cualquiera. Ver hallazgo A-1.
 - ¿Por qué hay dos `where` en `destroy`? Para que la cancelación solo afecte filas del usuario logueado.
-
-### 3.10 `MercadoPagoTestController`
-
-Es la prueba de la clase. No forma parte del flujo real de contratación: el flujo real está en `SubscriptionsController`. Se conserva porque la consigna lo pide para demostrar que la integración funciona.
-
-| Método | Ruta | Hace |
-|---|---|---|
-| `show()` | `GET /mp/test` (`mp.test.show`) | Crea una orden fija con los servicios 1 y 3 |
-| `success(Request)` | `GET /mp/test/success` | Muestra la query de la vuelta (con `dd()`) |
-| `receiveNotification(Request)` | `POST /mp/test/receive-notification` | Verifica la firma del aviso y la registra en el log |
-
-El aviso es el único método que no pide sesión ni token CSRF, porque Mercado Pago no los manda. Por eso la ruta lleva `->withoutMiddleware(PreventRequestForgery::class)`. Su seguridad no viene de la sesión sino de la firma:
-
-```php
-// MercadoPagoTestController::receiveNotification()
-$manifest = "id:$dataId;request-id:$requestId;ts:$signatureTS;";
-$calculatedHash = hash_hmac('sha256', $manifest, $webhookKey);
-
-if (!hash_equals($calculatedHash, $verificationHash)) {
-    throw new \Exception('La validación de la notificación falló.');
-}
-```
-
-`hash_equals` compara en tiempo constante, lo que evita adivinar la firma midiendo cuánto tarda la comparación.
-
-Esta clase usa `dd()` y `echo`. Eso no se copia al flujo real, como dice [`PAGO.md`](PAGO.md).
-
-**Laravel y PHP que enseña:** `withoutMiddleware`, `hash_hmac`, `hash_equals`, `Log::info`, `config()` con `.env`.
-
-**Para la oral:** ¿por qué el aviso no lleva `auth`? Porque lo llama un servidor externo. Su autenticidad se prueba con la firma, no con la sesión.
-

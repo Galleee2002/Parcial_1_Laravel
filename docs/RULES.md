@@ -27,7 +27,6 @@ Lo pide la consigna final ([CONSIGNA_FINAL.md](CONSIGNA_FINAL.md)). Estado en [R
 - Las credenciales van solo en `.env` (`MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_KEY`) y se leen con `config('mercadopago.access-token')` y `config('mercadopago.webhook-key')`. No se escriben en el código ni en la documentación.
 - El monto y los ítems se toman de la base (`services.price`), nunca de datos enviados desde el formulario.
 - Un pago de suscripción se da por hecho al volver a `/suscripcion/exito`, con el plan guardado en la sesión al armar la orden. La query de esa vuelta no elige el plan. El aviso firmado (`receiveNotification`) verifica la firma y se anota en el log; no escribe la pivot. Para el final, la clase acepta confirmar en `success`.
-- `MercadoPagoTestController` es la prueba de la clase. Usa `dd()` y `echo`: eso no se copia al flujo real. `CURLOPT_SSL_VERIFYPEER => false` sí se copia, igual que en la clase: sin eso cURL no llega a Mercado Pago en local.
 
 ## Rutas
 
