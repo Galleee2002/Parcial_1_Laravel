@@ -8,15 +8,14 @@ No asumas técnicas, tablas ni patrones que no estén en las fuentes de abajo. C
 
 1. [`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md) — la consigna que se evalúa.
 2. [`docs/RULES.md`](docs/RULES.md) — cómo se escribe el código.
-3. [`docs/ROADMAP.md`](docs/ROADMAP.md) — leer solo la sección `## Final`. Lo anterior es historial del 2do.
-4. [`docs/PAGO.md`](docs/PAGO.md) — al tocar Mercado Pago.
+3. Guías de código en `docs/`: [`CONTROLADORES.md`](docs/CONTROLADORES.md), [`MODELOS_Y_MIDDLEWARE.md`](docs/MODELOS_Y_MIDDLEWARE.md), [`VISTAS.md`](docs/VISTAS.md) y el mapa de la consigna [`CONSIGNA_Y_CODIGO.md`](docs/CONSIGNA_Y_CODIGO.md).
 5. [`proyecto-docente/`](proyecto-docente/) — Laravel del docente en disco (local, gitignoreado). Corte de octubre (`proyecto.rar`, 27-oct-2026): login, `cover`, middleware de edad y géneros. No se modifica ni se entrega.
 
 ## Fuente de verdad
 
 1. **`proyecto-docente/`** (local, gitignoreada). Corte de octubre, extraído de `proyecto.rar`. No se modifica ni se entrega. Ahí están `AuthController`, `EnsureIsOver18YearsOld`, la migración de `cover`, `Movie::rating()` y `Movie::genres()`. Copiá la técnica activa, no las alternativas comentadas.
 2. **Consignas** en `docs/` (ahora manda la final: [`CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)).
-3. **RULES / ROADMAP**, actualizados cuando una clase nueva los contradiga.
+3. **RULES** y las guías de `docs/`, actualizados cuando una clase nueva los contradiga.
 
 Si el docente muestra algo que el parcial no pide, no se agrega. Si el parcial obliga a apartarse, la excepción se documenta en RULES y se justifica.
 
@@ -80,7 +79,7 @@ El registro ya está (paso 25): `showRegisterForm` y `processRegister` en el `Au
 - Form Requests. Validación: `$request->validate()` en el controller, mensajes en español.
 - PUT / DELETE. GET muestra el form, POST lo procesa. Todo POST lleva `@csrf`.
 - Atributos HTML de validación (`required`, `min`, `max`). Con `type="email"` el form lleva `novalidate`.
-- `with` / `orderBy` / `paginate` en RestoCode hasta que el ROADMAP lo pida (excepción hecha: 3 novedades de la home). Solo parciales; en el final se usan, ver CLAUDE.md.
+- `with` / `orderBy` / `paginate` en RestoCode hasta que el parcial lo pida (excepción hecha: 3 novedades de la home). Solo parciales; en el final se usan, ver CLAUDE.md.
 - Carrito de compras.
 - `{!! !!}` para datos de la base.
 
@@ -90,9 +89,9 @@ Nombres de ruta, `$fillable`, `route()`, PHPDoc, `feedback.message` / `feedback.
 
 Los pasos 22, 23, 24, 25, 26, 27 y 28 están hechos. El paso 29 no se implementa salvo que el usuario pida ese paso en el turno. El orden que sigue es la entrega.
 
-La final ([`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)) está en la sección Final de [`docs/ROADMAP.md`](docs/ROADMAP.md). La prueba de Mercado Pago existe. El modelo de negocio (F2) es suscripción con contrataciones acumulables: cada fila de `users_have_services` es una contratación (mismo servicio varias veces permitido; fecha en admin y en `/suscripcion`). El flujo de pago real se construye según F1. El perfil (F3) y el dashboard (F4) están decididos en esa sección. No tienen patrón en `proyecto-docente`: se arman con el patrón más cercano que allí se indica.
+La final ([`docs/CONSIGNA_FINAL.md`](docs/CONSIGNA_FINAL.md)) tiene su guía de código en `docs/`. La prueba de Mercado Pago existe. El modelo de negocio (F2) es suscripción con contrataciones acumulables: cada fila de `users_have_services` es una contratación (mismo servicio varias veces permitido; fecha en admin y en `/suscripcion`). El pago, el perfil y el dashboard ya están implementados. Sus guías están en `docs/`.
 
-Detalle en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Guías de código: [`docs/CONTROLADORES.md`](docs/CONTROLADORES.md), [`docs/MODELOS_Y_MIDDLEWARE.md`](docs/MODELOS_Y_MIDDLEWARE.md), [`docs/VISTAS.md`](docs/VISTAS.md).
 
 ## Entrega (zip de Classroom)
 
@@ -108,7 +107,7 @@ No incluir: `docs/`, `proyecto-docente/`, `docs-docente/`, `AGENTS.md`, `CLAUDE.
 2. Sacar esas entradas del `.gitignore` si ya no existen (o limpiar las que apuntaban a ese material).
 3. Revisar el proyecto y quitar referencias sueltas a ese material (rutas, comentarios de entrega en reglas internas, etc.) **solo** si quedan huérfanas tras el borrado.
 
-**No** tocar el historial de ramas ni reescribir git por esta limpieza: las ramas se dejan como están. No ejecutar esta limpieza “porque estamos cerca de entregar” ni por checklist del ROADMAP: hace falta el pedido explícito del usuario.
+**No** tocar el historial de ramas ni reescribir git por esta limpieza: las ramas se dejan como están. No ejecutar esta limpieza “porque estamos cerca de entregar” ni por checklist de tareas: hace falta el pedido explícito del usuario.
 
 ## Comandos
 

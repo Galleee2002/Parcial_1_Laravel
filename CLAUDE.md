@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project context
 
-RestoCode is a Laravel 13 site (PHP ^8.3, MySQL, Tailwind 4 + Vite 8) for a university "Portales y Comercio Electrónico" exam: a public site (home, services, blog) plus an admin panel that manages blog posts. [AGENTS.md](AGENTS.md) is the authoritative guide, written in Spanish, and overrides framework defaults. Read it, and the `docs/` files it lists (RULES.md, CONSIGNA_FINAL.md and the Final section of ROADMAP.md; PAGO.md when touching Mercado Pago), before changing code.
+RestoCode is a Laravel 13 site (PHP ^8.3, MySQL, Tailwind 4 + Vite 8) for a university "Portales y Comercio Electrónico" exam: a public site (home, services, blog) plus an admin panel that manages blog posts. [AGENTS.md](AGENTS.md) is the authoritative guide, written in Spanish, and overrides framework defaults. Read it, and the `docs/` files it lists (RULES.md, CONSIGNA_FINAL.md, and the code guides CONTROLADORES.md, MODELOS_Y_MIDDLEWARE.md and VISTAS.md when touching that layer), before changing code.
 
-- Work follows the ROADMAP step by step. Steps 1–28 are done (2do parcial). Step 29 is not implemented unless the user asks for it explicitly. The final exam is in the "Final exam" section below.
+- The ROADMAP was removed because it is finished. Steps 1–28 (2do parcial) are done. Step 29 is not implemented unless the user asks for it explicitly. The final exam is in the "Final exam" section below.
 - Do not add features the exam does not require, even if the instructor's reference project has them (age verification, booking mails, Bootstrap).
 - `proyecto-docente/` is the instructor's reference project. It is gitignored, must not be modified or shipped, and only its active (non-commented) syntax is copied.
 
@@ -28,7 +28,7 @@ The patterns the 1st and 2nd parciales restricted are allowed in the final, beca
   - Seeders: `DB::table('...')->insert([...])` with `Hash::make()` for passwords, called from `DatabaseSeeder` with `$this->call([...])`.
 - Do not copy from the reference: `AgeVerificationController` and its views, `MoviesReservationController`, `MovieReserved` mail, Bootstrap, pagination views, `dd()`, `echo`, commented-out code, and long course comments.
 - Do not read or modify `proyecto-docente/.env`. The folder is read-only reference material.
-- Where the reference has no pattern for something the final requires (for example the Mercado Pago purchase flow, the user profile or the dashboard), stop and ask the user what to build. Do not invent a new pattern. The open items are in the Final section of [docs/ROADMAP.md](docs/ROADMAP.md).
+- Where the reference has no pattern for something the final requires, stop and ask the user what to build. Do not invent a new pattern.
 
 ## Commands
 

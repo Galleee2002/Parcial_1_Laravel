@@ -1,51 +1,38 @@
-# Guía de estudio: modelos y middleware
+# Modelos, relaciones, migraciones, seeders y middleware
 
-Esta guía explica los modelos de `app/Models/` y el middleware de `app/Http/Middleware/`: qué hace cada archivo, cómo se conecta con las rutas, los controladores y la base de datos, y qué conviene saber para explicarlo en la oral. Sigue el mismo formato que [`CONTROLADORES.md`](CONTROLADORES.md), que conviene leer antes.
+Esta guía explica la capa de datos y de acceso del proyecto: los modelos de Eloquent, las relaciones entre tablas, las migraciones que crean la base, los seeders que cargan datos de prueba y el middleware que protege el panel.
 
-Las rutas están en [`routes/web.php`](../routes/web.php) y el alias del middleware en [`bootstrap/app.php`](../bootstrap/app.php). Las reglas del parcial están en [`RULES.md`](RULES.md).
+Los controladores que usan estas piezas están en [CONTROLADORES.md](CONTROLADORES.md). La correspondencia con la consigna está en [CONSIGNA_Y_CODIGO.md](CONSIGNA_Y_CODIGO.md).
 
 ## 1. Qué es un modelo y qué es un middleware
 
-Un **modelo** representa una tabla de la base de datos. Cada fila de la tabla es un objeto PHP. Laravel lo llama Eloquent. El modelo lee y escribe datos; no decide qué respuesta se devuelve.
+Un **modelo** representa una tabla de la base de datos. Cada fila de la tabla es un objeto PHP. Laravel lo llama Eloquent. El modelo lee y escribe datos, pero no decide qué respuesta recibe el usuario: eso lo hace el controlador.
 
 Un **middleware** es código que corre antes del controlador. Puede dejar pasar la petición o cortarla con una redirección. No atiende la petición por sí mismo.
 
-El recorrido de una petición en RestoCode es:
+El recorrido completo de una petición protegida es:
 
 ```
-navegador → routes/web.php → middleware → controlador → modelo (Eloquent) → base de datos
-                                                    ↘ vista Blade
+navegador → routes/web.php → middleware (auth, administrator) → controlador → modelo → base de datos
+                                                                            ↘ vista Blade
 ```
 
-## 2. Mapa de los 4 archivos
+## 2. Convenciones comunes
 
-| Archivo | Tipo | Tabla o rol | Quién lo usa |
-|---|---|---|---|
-| `Post.php` | Modelo | Tabla `posts` (entradas del blog) | `PostsController`, `AdminPostsController`, `HomeController` |
-| `Service.php` | Modelo | Tabla `services` (planes) | `ServicesController`, `HomeController`, `SubscriptionsController`, `AdminDashboardController` |
-| `User.php` | Modelo | Tabla `users`, es el modelo de autenticación | `AuthController`, `ProfileController`, `AdminUsersController`, `SubscriptionsController`, `AdminDashboardController` |
-| `EnsureIsAdministrator.php` | Middleware | Alias `administrator` | Rutas `/admin/*` (dashboard, posts y usuarios) |
+**`$fillable` en cada modelo.** Es la lista de campos que `create()` y `update()` pueden asignar en masa (*mass assignment*). Un campo que no esté en la lista se ignora. Así, un campo extra enviado en un formulario no puede modificar una columna que no corresponde.
 
-No hay modelo para la tabla pivot `users_have_services`. Se accede a ella por medio de las relaciones de `User` y `Service`.
+**Relaciones con claves explícitas.** Las relaciones muchos a muchos indican la tabla pivot y las claves de forma explícita. Laravel tiene una convención para los nombres (`service_user`, `user_id`, `service_id`), pero la tabla del proyecto es `users_have_services` y sus columnas son `user_fk` y `service_fk`. Por eso hay que decirlo.
 
-## 3. Convenciones comunes
+**Accesores con `Attribute::make`.** Sirven para transformar un valor al leerlo o al guardarlo. El proyecto los usa en un solo lugar: el precio de `Service`.
 
-**`$fillable` en cada modelo.** Es la lista de campos que `create()` y `update()` pueden asignar en masa (*mass assignment*). Cualquier campo que no esté en la lista se ignora. Así, un campo extra enviado en un formulario no puede modificar una columna que no corresponde.
+**PHPDoc en los métodos públicos.** Cada método de relación y cada método público tiene su bloque de documentación.
 
-**Relaciones con claves explícitas.** Las relaciones muchos a muchos indican la tabla pivot y las claves, porque el nombre no sigue la convención de Laravel (que sería `service_user`, `user_id` y `service_id`). Esto se ve en `User::services()` y `Service::users()`.
+## 3. Modelos
 
-**Accesores con `Attribute::make`.** Sirven para transformar un valor al leerlo o al guardarlo. `Service::price()` es el único del proyecto.
-
-**PHPDoc en los métodos públicos.** El parcial lo evalúa.
-
-**Solo se copia la sintaxis activa del docente.** Las convenciones de los modelos vienen de los ejemplos del docente. No se agregan patrones nuevos.
-
-## 4. Modelos, de simple a complejo
-
-### 4.1 `Post`
+### 3.1 Post
 
 ```php
-// Post::$fillable
+// app/Models/Post.php
 protected $fillable = [
     'title',
     'summary',
@@ -58,19 +45,28 @@ protected $fillable = [
 
 `Post` no tiene relaciones ni accesores. Laravel toma el nombre de la tabla a partir de la clase: `Post` apunta a `posts`.
 
-Puntos a remarcar:
+Algunos campos de `$fillable` no los escribe el usuario:
 
-- `image` e `image_description` llegaron con migraciones posteriores (`2026_11_02_100000` y `2026_11_08_100000`). Por eso aparecen en `$fillable` aunque la tabla original no los tenía.
-- `image` está en `$fillable` porque `AdminPostsController::store()` agrega la ruta de la imagen a `$data` y después llama a `Post::create($data)`.
-- `published_at` tampoco lo elige el usuario: lo pone el servidor con `now()->toDateString()`. Está en `$fillable` por la misma razón que `image`.
-- `Post` no define `casts`. La columna `published_at` es de tipo `date`, pero PHP la recibe como texto con formato `Y-m-d`. Para este proyecto alcanza, porque solo se muestra y se ordena.
+- `published_at` lo pone el servidor con la fecha de hoy, en `AdminPostsController::store()`.
+- `image` contiene la ruta del archivo subido. La agrega el controlador después de guardar el archivo.
 
-**Para la oral:** ¿por qué `published_at` está en `$fillable` si el usuario no lo completa? Porque el controlador lo asigna en el servidor, y `create()` solo acepta campos de `$fillable`.
+Los dos tienen que estar en `$fillable` para que `create()` los acepte. Lo que no está en la lista no se guarda.
 
-### 4.2 `Service`
+`Post` no define `casts`. La columna `published_at` es de tipo fecha y PHP la recibe como texto con formato `Y-m-d`. Alcanza para el proyecto, porque la fecha solo se muestra y se ordena.
+
+### 3.2 Service
 
 ```php
-// Service::price()
+// app/Models/Service.php
+protected $fillable = [
+    'title',
+    'short_description',
+    'full_description',
+    'price',
+    'delivery_days',
+    'is_active',
+];
+
 public function price(): Attribute
 {
     return Attribute::make(
@@ -80,49 +76,58 @@ public function price(): Attribute
 }
 ```
 
-La base guarda el precio en centavos, en una columna `unsignedInteger`. El modelo devuelve pesos:
+**El precio en centavos.** La base guarda el precio como un entero sin signo (`unsignedInteger`), en centavos. Un entero no pierde precisión al sumar, a diferencia de un número con decimales. El modelo convierte el valor en las dos direcciones:
 
-| Valor en la base | Lo que ve PHP con `$service->price` |
+| Valor en la base | Lo que ve PHP en `$service->price` |
 |---|---|
 | `150000` | `1500` |
 | `280000` | `2800` |
 
-- **`get`** divide entre 100 al leer. Por eso `AdminDashboardController` y `SubscriptionsController` reciben el precio en pesos.
+- **`get`** divide entre 100 al leer. Por eso el dashboard y la pantalla de pago reciben el precio en pesos.
 - **`set`** multiplica por 100 al escribir con `create()` o `update()`.
-- Los seeders insertan con `DB::table()`, así que pasan los centavos directamente y no usan el accesor. Ver [`CLAUDE.md`](../CLAUDE.md).
 
-La relación `users()` conecta el plan con los usuarios que lo contrataron:
+El accessor hace la conversión una sola vez, en el modelo. Ni las vistas ni los controladores tienen que recordarla.
+
+Los seeders insertan con `DB::table()`, que no pasa por el modelo. Por eso escriben los centavos directamente.
+
+**La relación con los usuarios.**
 
 ```php
-// Service::users()
-return $this->belongsToMany(
-    User::class,
-    'users_have_services',
-    'service_fk',
-    'user_fk',
-    'id',
-    'id',
-)->withTimestamps()->withPivot('id');
+// app/Models/Service.php
+public function users()
+{
+    return $this->belongsToMany(
+        User::class,
+        'users_have_services',
+        'service_fk',
+        'user_fk',
+        'id',
+        'id',
+    )->withTimestamps()->withPivot('id');
+}
 ```
 
-Los parámetros, en orden:
+Los argumentos van en este orden:
 
 1. `User::class`: el modelo del otro lado de la relación.
-2. `'users_have_services'`: la tabla pivot.
+2. `'users_have_services'`: la tabla pivot que une ambas tablas.
 3. `'service_fk'`: la columna de la pivot que apunta a este modelo (`Service`).
 4. `'user_fk'`: la columna de la pivot que apunta al otro modelo (`User`).
 5. `'id'`: la clave local, en `services`.
 6. `'id'`: la clave relacionada, en `users`.
 
-`withTimestamps()` completa `created_at` y `updated_at` en la pivot. Así el detalle de un usuario puede mostrar cuándo contrató cada plan. `withPivot('id')` trae el id de la fila de la pivot, que `SubscriptionsController::destroy()` necesita para cancelar una sola contratación.
+`withTimestamps()` hace que `created_at` y `updated_at` se completen en la pivot. Gracias a eso, el detalle de un usuario puede mostrar cuándo contrató cada plan.
 
-**Para la oral:**
-- ¿Por qué el precio se guarda en centavos? Para evitar decimales: un entero no pierde precisión al sumar.
-- ¿Por qué el modelo devuelve pesos? El accesor hace la conversión una sola vez, en el modelo, y no en cada vista o controlador.
+`withPivot('id')` trae el `id` de la fila de la pivot. Lo necesita `SubscriptionsController::destroy()` para cancelar una contratación concreta.
 
-### 4.3 `User`
+Puntos para la oral:
+- ¿Por qué el precio se guarda en centavos? Para no trabajar con decimales en la base.
+- ¿Por qué el modelo devuelve pesos? El accessor hace la conversión en un solo lugar.
+
+### 3.3 User
 
 ```php
+// app/Models/User.php
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -136,53 +141,158 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function services()
+    {
+        return $this->belongsToMany(
+            Service::class,
+            'users_have_services',
+            'user_fk',
+            'service_fk',
+            'id',
+            'id',
+        )->withTimestamps()->withPivot('id');
+    }
 }
 ```
 
-`User` extiende `Illuminate\Foundation\Auth\User`, que es el modelo que usa la autenticación de Laravel. `Auth::attempt()` busca el usuario por email y compara la contraseña usando este modelo.
+`User` extiende `Illuminate\Foundation\Auth\User`, importado con el alias `Authenticatable`. Esa es la clase que usa la autenticación de Laravel: `Auth::attempt()` busca usuarios con este modelo.
 
 Puntos a remarcar:
 
-- **`#[Fillable]` y `#[Hidden]`** son atributos de PHP, que Laravel 13 usa en lugar de la propiedad `protected $fillable`. Cumplen la misma función. `Hidden` evita que `password` y `remember_token` salgan en `toArray()` o en JSON.
-- **`role`** está en `$fillable`. Se asigna en el servidor: `AuthController::processRegister()` escribe `'usuario'` y nunca toma el valor del formulario. Los dos valores del proyecto son `usuario` y `administrador`.
-- **`password => 'hashed'`** hace que Laravel cifre la contraseña al asignarla. Por eso `ProfileController` no necesita `Hash::make()` (ver hallazgo A-5 en [`CONTROLADORES.md`](CONTROLADORES.md)).
-- **`email_verified_at`** y el trait `Notifiable` vienen de la plantilla por defecto de Laravel. Son parte de la clase, aunque el proyecto no verifica emails.
+- **`#[Fillable]` y `#[Hidden]`** son atributos de PHP. Laravel 13 los usa en lugar de la propiedad `protected $fillable` que tienen `Post` y `Service`. Cumplen la misma función. `Hidden` evita que `password` y `remember_token` aparezcan si el modelo se convierte a arreglo o a JSON.
+- **`role`** está en `$fillable`, pero el valor lo asigna el servidor. `AuthController::processRegister()` escribe `'usuario'` y nunca toma el valor del formulario. Los dos valores del proyecto son `usuario` y `administrador`.
+- **`'password' => 'hashed'`** hace que Laravel cifre la contraseña al asignarla. Por eso, al actualizar el perfil, el valor igual se hashea de forma explícita con `Hash::make()`, como en el registro.
+- **`email_verified_at`** y el trait `Notifiable` vienen de la plantilla de Laravel. Forman parte de la clase aunque el proyecto no verifica emails.
 
-La relación inversa es `services()`:
+**La relación inversa.** `User::services()` es la misma relación que `Service::users()`, con las claves en el orden inverso: `user_fk` apunta a este modelo y `service_fk` al otro. Por eso `$user->services` devuelve los planes contratados, y cada plan trae `pivot->created_at` y `pivot->id`.
 
-```php
-// User::services()
-return $this->belongsToMany(
-    Service::class,
-    'users_have_services',
-    'user_fk',
-    'service_fk',
-    'id',
-    'id',
-)->withTimestamps()->withPivot('id');
-```
+Puntos para la oral:
+- ¿Por qué `$user->services` y `$user->services()` no son lo mismo? Sin paréntesis, Laravel carga la colección. Con paréntesis, devuelve el objeto de la relación, sobre el que se pueden encadenar `wherePivot()`, `attach()` y otros métodos.
 
-Es la misma relación que `Service::users()`, con las claves en el orden inverso. Por eso `$user->services` devuelve los planes contratados, y cada plan trae `pivot->created_at`.
+### 3.4 La tabla pivot `users_have_services`
 
-**Para la oral:** ¿por qué `User` no se llama `Authenticatable`? En el código la clase base se importa con ese alias: `use Illuminate\Foundation\Auth\User as Authenticatable;`. La clase del proyecto se llama `User`.
-
-### 4.4 La tabla pivot `users_have_services`
-
-No es un modelo. Tiene estas columnas, según su migración:
+No es un modelo. Se accede a ella mediante las relaciones de `User` y `Service`.
 
 | Columna | Tipo | Función |
 |---|---|---|
 | `id` | `bigint` autoincremental | Identifica cada contratación |
-| `user_fk` | FK a `users.id` | Usuario que contrató |
-| `service_fk` | FK a `services.id` | Plan contratado |
+| `user_fk` | clave foránea a `users.id` | Usuario que contrató |
+| `service_fk` | clave foránea a `services.id` | Plan contratado |
 | `created_at`, `updated_at` | timestamps | Fecha de la contratación |
 
-La tabla no tiene índice único sobre `(user_fk, service_fk)`. Por eso un mismo usuario puede tener varias filas del mismo plan. Es la base de `attach()` y de la cancelación por `id`. Ver [`SUSCRIPCION.md`](SUSCRIPCION.md).
+La clave primaria es `id` y no la combinación de `user_fk` y `service_fk`. La tabla tampoco tiene un índice único sobre esas dos columnas. Por eso la misma persona puede contratar el mismo plan varias veces, cada vez con una fila nueva. Esa es la base de `attach()` y de la cancelación por `id`.
 
-## 5. Middleware: `EnsureIsAdministrator`
+En el proyecto de referencia del docente, una tabla intermedia similar usa una clave primaria compuesta. Acá se eligió `id` a propósito, para guardar el historial de cada contratación.
+
+## 4. Migraciones
+
+Las migraciones crean y modifican la estructura de la base. Se ejecutan en orden por la fecha de su nombre, con `php artisan migrate`.
+
+| Migración | Qué hace |
+|---|---|
+| `0001_01_01_000000_create_users_table` | Tabla `users` de Laravel: `id`, `name`, `email`, `password`, `remember_token` y fechas |
+| `2026_09_23_005006_create_services_table` | Tabla `services` con `title`, `short_description`, `full_description`, `price`, `delivery_days`, `is_active` y fechas |
+| `2026_09_29_132002_create_posts_table` | Tabla `posts` del blog |
+| `2026_11_02_100000_add_image_column_to_posts_table` | Agrega `image` (ruta del archivo, nullable) a `posts` |
+| `2026_11_08_100000_add_image_description_column_to_posts_table` | Agrega `image_description` (texto opcional) a `posts` |
+| `2026_11_08_100000_add_role_column_to_users_table` | Agrega `role` (`string`) a `users` |
+| `2026_11_08_120000_create_users_have_services_table` | Crea la tabla pivot de las contrataciones |
+
+**Las migraciones que agregan columnas** usan `Schema::table()` en lugar de `Schema::create()`. Así no recrean la tabla: solo suman la columna nueva. Esto permite evolucionar la base sin perder datos ya cargados.
+
+**La migración de la pivot:**
 
 ```php
-// EnsureIsAdministrator::handle()
+// database/migrations/2026_11_08_120000_create_users_have_services_table.php
+Schema::create('users_have_services', function (Blueprint $table) {
+    $table->id();
+
+    $table->foreignId('user_fk')->constrained(table: 'users', column: 'id');
+
+    $table->unsignedBigInteger('service_fk');
+    $table->foreign('service_fk')->references('id')->on('services');
+
+    $table->timestamps();
+});
+```
+
+`foreignId()->constrained()` crea la clave foránea hacia `users`. La clave hacia `services` se define aparte, con `foreign()`. Las dos garantizan que no se pueda contratar un usuario o un plan que no existe.
+
+`timestamps()` agrega `created_at` y `updated_at`. Para este proyecto, `created_at` es la fecha de la contratación.
+
+**La columna `role`.** La migración agrega una columna de texto. Los valores posibles son `administrador` y `usuario`. No se creó una tabla de roles separada: con dos roles, una columna alcanza. Esto cumple el requisito de la consigna de tener al menos dos roles.
+
+## 5. Seeders
+
+Los seeders cargan datos iniciales. Sirven para que la aplicación tenga usuarios y contrataciones desde el primer momento, y para que la carga pueda repetirse con `php artisan migrate:fresh --seed`.
+
+```php
+// database/seeders/DatabaseSeeder.php
+$this->call([
+    UserSeeder::class,
+    ServiceSeeder::class,
+    PostSeeder::class,
+    UserHasServiceSeeder::class,
+]);
+```
+
+El orden importa. `UserHasServiceSeeder` va último porque sus claves foráneas apuntan a usuarios y servicios que tienen que existir antes.
+
+**`UserSeeder`** crea tres usuarios con ids fijos:
+
+| id | Nombre | Email | Rol |
+|---|---|---|---|
+| 1 | Admin RestoCode | `admin@restocode.com` | `administrador` |
+| 2 | Usuario RestoCode | `usuario@restocode.com` | `usuario` |
+| 3 | Cliente RestoCode | `cliente@restocode.com` | `usuario` |
+
+Las contraseñas se guardan con `Hash::make()`. Los ids fijos permiten que `UserHasServiceSeeder` sepa a qué usuario pertenece cada contratación.
+
+**`ServiceSeeder`** carga cinco servicios. Los precios están en centavos: `150000` es $1.500. Uno de ellos (`Web Premium + Reservas`) tiene `is_active` en `false`, para mostrar que la vista y el controlador lo excluyen de la contratación.
+
+**`UserHasServiceSeeder`** carga las contrataciones iniciales:
+
+```php
+// database/seeders/UserHasServiceSeeder.php
+DB::table('users_have_services')->insert([
+    [
+        'user_fk' => 2,
+        'service_fk' => 1,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ],
+    [
+        'user_fk' => 2,
+        'service_fk' => 1,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ],
+    [
+        'user_fk' => 3,
+        'service_fk' => 2,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ],
+]);
+```
+
+- `usuario@restocode.com` tiene dos contrataciones del Menú QR Básico. Sirve para mostrar que se puede recontratar el mismo plan y que cada contratación tiene su propia fecha.
+- `cliente@restocode.com` tiene una contratación de la Landing Gastronómica.
+- El administrador no tiene contrataciones.
+
+Estos datos cumplen el requisito de que, desde los seeders, al menos un usuario tenga un servicio contratado.
+
+**Fechas.** Los seeders completan `created_at` y `updated_at` con `now()` en todas las filas, para que ninguna fecha quede vacía.
+
+## 6. Middleware
+
+### 6.1 EnsureIsAdministrator
+
+La consigna pide un middleware personalizado para verificar al administrador. Este es el archivo:
+
+```php
+// app/Http/Middleware/EnsureIsAdministrator.php
 public function handle(Request $request, Closure $next): Response
 {
     if (Auth::user()->role === 'administrador') {
@@ -196,15 +306,11 @@ public function handle(Request $request, Closure $next): Response
 }
 ```
 
-### Cómo funciona
+- `handle(Request $request, Closure $next)` es la firma que Laravel exige a todo middleware.
+- Si el rol es `administrador`, `$next($request)` deja pasar la petición al controlador.
+- Si no lo es, la petición se corta y redirige a la home con un mensaje de error.
 
-- `handle(Request $request, Closure $next)` es la firma que exige Laravel para todo middleware.
-- Si el rol del usuario es `administrador`, `$next($request)` deja pasar la petición al controlador.
-- Si no lo es, la petición se corta: redirige a `home` con un mensaje de error. El mensaje usa el mismo `feedback` que el resto del proyecto.
-
-### Cómo se registra
-
-En [`bootstrap/app.php`](../bootstrap/app.php):
+**Cómo se registra.** En `bootstrap/app.php`:
 
 ```php
 $middleware->redirectGuestsTo(fn () => route('auth.login.form'));
@@ -214,12 +320,10 @@ $middleware->alias([
 ]);
 ```
 
-- El `alias` le da un nombre corto al middleware. Las rutas usan `->middleware('administrator')` en vez de escribir la clase completa.
-- `redirectGuestsTo` le indica a `auth` a dónde mandar a un visitante sin sesión: al login.
+- `alias()` da un nombre corto al middleware. Por eso las rutas usan `->middleware('administrator')` y no la clase completa.
+- `redirectGuestsTo()` indica a `auth` a dónde enviar a un visitante sin sesión: al login.
 
-### Cómo se usa
-
-Todas las rutas del panel llevan los dos middleware, en este orden:
+**Cómo se usa.** Todas las rutas del panel llevan los dos middleware, en este orden:
 
 ```php
 Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
@@ -228,95 +332,11 @@ Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
     ->middleware('administrator');
 ```
 
-El orden importa. `auth` va primero: si no hay sesión, redirige al login y el código no llega a `administrator`. Si `administrator` corriera sin sesión, `Auth::user()` devolvería `null` y la línea `->role` daría un error 500.
-
-**Diferencia entre los dos:**
+El orden importa. `auth` va primero: si no hay sesión, redirige al login y el código no llega a `administrator`. Si `administrator` corriera sin sesión, `Auth::user()` devolvería `null`, y la lectura de `->role` daría un error 500.
 
 | Middleware | Pregunta que responde | Si falla |
 |---|---|---|
-| `auth` (de Laravel) | ¿Hay sesión iniciada? | Redirige al login |
+| `auth` (de Laravel) | ¿Hay una sesión iniciada? | Redirige al login |
 | `administrator` (propio) | ¿El usuario tiene rol de administrador? | Redirige a la home con un error |
 
-**Para la oral:**
-- ¿Por qué un usuario común va a `home` y un visitante va al login? Un visitante no tiene sesión y necesita iniciarla. Un usuario logueado sin permiso ya está autenticado: mandarlo al login sería confuso.
-- ¿El rol se guarda en la sesión? No. La sesión guarda el id del usuario, y Laravel carga el usuario desde la base en cada petición. Si el rol cambia, el siguiente request ya lo ve.
-- ¿Por qué no usar un Gate o una Policy? La consigna pide middleware simple, y con un solo rol alcanza una comparación de texto.
-
-## 6. Auditoría
-
-Revisamos los 4 archivos con el mismo criterio que [`CONTROLADORES.md`](CONTROLADORES.md): si el código hace lo que dice, si respeta las reglas del parcial y si hay un riesgo real.
-
-| # | Sev. | Archivo y línea | Hallazgo | Clasificación | Decisión sugerida |
-|---|---|---|---|---|---|
-| M-1 | Baja | `Service::price()`, `set` | Si se usa `create()` o `update()` con un precio decimal, `$value * 100` puede dejar decimales. Hoy ningún controlador escribe `Service` con el accesor; los seeders usan `DB::table()`. | Latente. No se ejercita hoy. | Si algún día se escribe el precio desde código, usar `(int) round($value * 100)`. |
-| M-2 | Baja | `Service.php` y `User.php` | Los dos modelos usan estilos distintos: `protected $fillable` en `Service` y atributos `#[Fillable]` en `User`. | Diferencia de estilo. Ambos funcionan. | Explicarlo. No hace falta cambiarlo. |
-| M-3 | Media | `User::$fillable` con `role` | Si un controlador pasara `$request->all()` a `create()` o `update()`, cualquiera podría enviar `role`. | Riesgo latente. Hoy no ocurre: `AuthController` asigna `role` en el servidor y `ProfileController` no lo incluye. | Sin cambio. Es la defensa que se explica en la oral. Ver [`CONTROLADORES.md`](CONTROLADORES.md), sección 3.4. |
-| M-4 | Baja | `Post.php` sin `casts` | `published_at` llega como texto `Y-m-d`, no como objeto de fecha. | Decisión de simplicidad. | Sin cambio. Si hiciera falta formatear la fecha, usar `'published_at' => 'date'` en `casts()`. |
-| M-5 | Baja | `EnsureIsAdministrator::handle()` | `Auth::user()->role` no comprueba `null`. Hoy todas las rutas del panel llevan `auth` antes, así que nunca llega un `null`. | Protección por orden de rutas, no por código. | Opcional: `Auth::user()?->role`. Hay que documentar que `auth` va primero. |
-
-**Verificado sin problema:**
-
-- Todas las rutas `/admin/*` llevan `->middleware('auth')->middleware('administrator')`, en ese orden.
-- `Service::users()` y `User::services()` son inversas y usan la misma tabla pivot y las mismas claves.
-- `users_have_services` tiene claves foráneas a `users` y `services`, así que la base no acepta contrataciones de usuarios o planes inexistentes.
-- `password` se cifra con el cast `hashed`. Ningún controlador guarda la contraseña en texto plano.
-- `role` se asigna en el servidor. Ver [`CONTROLADORES.md`](CONTROLADORES.md), sección 3.4.
-
-## 7. Glosario
-
-- **Modelo:** clase que representa una tabla. Cada fila es un objeto.
-- **Eloquent:** el ORM de Laravel. Traduce los modelos a consultas SQL.
-- **`$fillable`:** lista de campos que `create()` y `update()` pueden asignar en masa.
-- **Mass assignment:** asignar muchos campos de una vez desde un array.
-- **Accesor:** método que transforma un valor al leerlo o al guardarlo. Se define con `Attribute::make`.
-- **Cast:** conversión automática de un campo. `hashed` cifra; `datetime` convierte a fecha.
-- **`belongsToMany`:** relación de muchos a muchos con una tabla pivot.
-- **Tabla pivot:** tabla intermedia de una relación muchos a muchos. Aquí, `users_have_services`.
-- **`withPivot`:** trae columnas de la pivot además de las del modelo relacionado.
-- **`withTimestamps`:** completa `created_at` y `updated_at` en la pivot.
-- **Middleware:** código que corre antes del controlador y puede dejar pasar o cortar la petición.
-- **`$next`:** función que continúa la petición hacia el siguiente middleware o el controlador.
-- **Alias de middleware:** nombre corto registrado en `bootstrap/app.php`.
-- **`redirectGuestsTo`:** indica a `auth` a dónde redirigir a un visitante sin sesión.
-
-## 8. Preguntas de repaso
-
-1. ¿Qué diferencia hay entre un modelo y un controlador?
-   *El modelo lee y escribe una tabla. El controlador valida, usa los modelos y elige la respuesta.*
-
-2. ¿Por qué `$fillable` existe?
-   *Limita qué campos pueden asignarse en masa. Un campo extra del formulario no modifica una columna que no está en la lista.*
-
-3. ¿Por qué `Service::price()` divide entre 100 al leer?
-   *La base guarda centavos, para no usar decimales. El accesor devuelve pesos al resto del código.*
-
-4. ¿Qué hace `withPivot('id')` en `Service::users()`?
-   *Trae el id de cada fila de la pivot, que sirve para cancelar una contratación puntual.*
-
-5. ¿Qué significan los dos últimos `'id'` de la relación `belongsToMany`?
-   *Son las claves locales: `id` de `services` y `id` de `users`, en ese orden.*
-
-6. ¿Por qué `password` tiene el cast `hashed`?
-   *Laravel cifra la contraseña al asignarla. Así no hace falta llamar a `Hash::make()` en cada controlador.*
-
-7. ¿Por qué `role` está en `$fillable` si nunca viene del formulario?
-   *Para que `create()` pueda guardarlo cuando el servidor lo asigna. Ningún formulario puede enviarlo: `AuthController` lo asigna en el servidor, y por convención del proyecto no se usa `$request->all()`.*
-
-8. ¿Qué pasa si `administrator` corre antes que `auth`?
-   *`Auth::user()` devuelve `null` y la comparación `->role` falla con error 500. Por eso `auth` va primero en todas las rutas.*
-
-9. ¿Qué devuelve `EnsureIsAdministrator` cuando el usuario no es administrador?
-   *Una redirección a `home` con un mensaje de error. Corta la petición antes del controlador.*
-
-10. ¿Por qué `redirectGuestsTo` está en `bootstrap/app.php`?
-    *Es la configuración global que indica a `auth` a dónde enviar a un visitante sin sesión, en este caso el login.*
-
-## 9. Enlaces
-
-- [`CONTROLADORES.md`](CONTROLADORES.md): guía de los controladores. Conviene leerla antes.
-- [`RULES.md`](RULES.md): reglas de código del parcial.
-- [`SUSCRIPCION.md`](SUSCRIPCION.md): pivot `users_have_services` y su uso.
-- [`PERFIL.md`](PERFIL.md): `ProfileController` y la contraseña.
-- [`DASHBOARD.md`](DASHBOARD.md): `AdminDashboardController` y el uso de `Service`.
-- [`../routes/web.php`](../routes/web.php): todas las rutas.
-- [`../bootstrap/app.php`](../bootstrap/app.php): alias del middleware.
+Las rutas de suscripción y de perfil llevan solo `auth`. El administrador tiene sesión, así que pasa ese control, y cada controlador de suscripción agrega su propia comprobación de rol con `redirectIfAdministrator()`.
